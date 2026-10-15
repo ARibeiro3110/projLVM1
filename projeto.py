@@ -2,16 +2,9 @@ from z3 import *
 from math import ceil
 
 
-def river_crossing(n, capacity, unsafe, T):
+def _build_solver(n, capacity, unsafe, T):
 
     s = Solver()
-
-    if n < 1 or capacity < 1 or T < 1:
-        return False
-
-    # Se T é par e existe um plano, então existe um plano com T-1 travessias
-    if T % 2 == 0:
-        T -= 1
 
     N = range(1, n)
     O = [i for i in range(1, T+1) if i % 2 == 1]
@@ -69,6 +62,20 @@ def river_crossing(n, capacity, unsafe, T):
     if n > 1 and capacity < n:
         for t in range(1,T+1):
             s.add(AtMost(*[v(i,t) for i in N], capacity-1))
+
+    return s, p, N
+
+
+def river_crossing(n, capacity, unsafe, T):
+
+    if n < 1 or capacity < 1 or T < 1:
+        return False
+
+    # Se T é par e existe um plano, então existe um plano com T-1 travessias
+    if T % 2 == 0:
+        T -= 1
+
+    s, p, N = _build_solver(n, capacity, unsafe, T)
 
     if s.check() == sat:
         m = s.model()

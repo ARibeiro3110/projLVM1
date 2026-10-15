@@ -1,5 +1,5 @@
 from z3 import *
-from itertools import combinations
+from math import ceil
 
 
 def river_crossing(n, capacity, unsafe, T):
@@ -89,17 +89,33 @@ def river_crossing(n, capacity, unsafe, T):
 
 def min_crossings(n, capacity, unsafe, max_T):
 
+    c = capacity - 1
+
+    if n < 1 or max_T < 1:
+        return False
+
+    if n == 1:
+        low = 1
+    elif c <= 0:
+        return False
+    else:
+        low = max(1, 2 * ceil((n - 1) / c) - 1)
+
+    if max_T % 2 == 0:
+        max_T -= 1
+
+    if max_T < low:
+        return False
+
     plan = river_crossing(n, capacity, unsafe, max_T)
 
     if not plan:
         return False
 
-    low = 1
-    # TODO: melhorar low
     high = len(plan)
 
     while low < high:
-        mid = int((low + high)/2)
+        mid = (low + high) // 2
         plan_mid = river_crossing(n, capacity, unsafe, mid)
         if plan_mid:
             plan = plan_mid

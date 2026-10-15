@@ -115,6 +115,29 @@ def sol():
     return importlib.import_module(MODULE_NAME)
 
 
+class _TempoPorTeste:
+    """Plugin que acrescenta o tempo de cada teste ao resultado: "PASSED [0.09s]"."""
+
+    @pytest.hookimpl(tryfirst=True)
+    def pytest_report_teststatus(self, report, config):
+        if report.when != "call" or hasattr(report, "wasxfail"):
+            return None
+        tempo = f"[{report.duration:.2f}s]"
+        if report.passed:
+            return "passed", ".", (f"PASSED {tempo}", {"green": True})
+        if report.failed:
+            return "failed", "F", (f"FAILED {tempo}", {"red": True})
+        return None
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _tempo_por_teste(request):
+    plugin = _TempoPorTeste()
+    request.config.pluginmanager.register(plugin, "tempo_por_teste")
+    yield
+    request.config.pluginmanager.unregister(plugin)
+
+
 # --------------------------------------------------------------------------
 # Geradores de grafos de pares inseguros (sobre a carga 1..m)
 # --------------------------------------------------------------------------

@@ -33,7 +33,6 @@ def _build_solver(n, capacity, unsafe, T):
     # Agricultor nos instantes ímpares
     for t in O:
         s.add(p(0,t))
-    # TODO: trocar para p(0,0) false e p(0,t) true para t ímpar?
 
     # Movimentos não permitidos
     for i in N:
@@ -67,7 +66,7 @@ def _build_solver(n, capacity, unsafe, T):
 
 
 def _extract_plan(s, p, N, T):
-    
+
     m = s.model()
 
     val = lambda i, t: is_true(m[p(i,t)])
@@ -94,51 +93,33 @@ def river_crossing(n, capacity, unsafe, T):
 
     if s.check() == sat:
         plan = _extract_plan(s, p, N, T)
-        # print("Plan for T =", T, ":", plan)
         return plan
     else:
-        # print("No plan found for T =", T)
         return False
 
 
 def min_crossings(n, capacity, unsafe, max_T):
 
-    c = capacity - 1
-
-    if n < 1 or max_T < 1:
+    if n < 1 or capacity < 1 or (n > 1 and capacity == 1):
         return False
-
-    if n == 1:
-        low = 1
-    elif c <= 0:
-        return False
-    else:
-        low = max(1, 2 * ceil((n - 1) / c) - 1)
-
+    
+    low = 1 if n == 1 else 2 * ceil((n - 1) / (capacity - 1)) - 1
+    
+    # Se T é par e existe um plano, então existe um plano com T-1 travessias
     if max_T % 2 == 0:
         max_T -= 1
-
+    
     if max_T < low:
         return False
 
-    plan = river_crossing(n, capacity, unsafe, max_T)
+    s, p, N = _build_solver(n, capacity, unsafe, max_T)
 
-    if not plan:
-        return False
-
-    high = len(plan)
-
-    while low < high:
-        mid = (low + high) // 2
-        plan_mid = river_crossing(n, capacity, unsafe, mid)
-        if plan_mid:
-            plan = plan_mid
-            high = len(plan)
-        else:
-            low = mid + 2
-
-    return (high, plan)
+    for k in range(low, max_T+1, 2):
+        if s.check(*[p(i, k) for i in N]) == sat:
+            plan = _extract_plan(s, p, N, k)
+            return (len(plan), plan)
+    return False
 
 
-river_crossing(4, 2, [(1,2),(2,3)], 7)
-min_crossings(4, 2, [(1,2),(2,3)], 7)
+print(river_crossing(4, 2, [(1,2),(2,3)], 7))
+print(min_crossings(4, 2, [(1,2),(2,3)], 7))

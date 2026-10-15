@@ -11,7 +11,7 @@ def river_crossing(n, capacity, unsafe, T):
 
     # Se T é par e existe um plano, então existe um plano com T-1 travessias
     if T % 2 == 0:
-        T = T - 1
+        T -= 1
 
     N = range(1, n)
     O = [i for i in range(1, T+1) if i % 2 == 1]
@@ -30,33 +30,44 @@ def river_crossing(n, capacity, unsafe, T):
             return And(p(j,t-1), Not(p(j,t)))
 
     # Estado inicial
-    s.add(And([Not(p(i,0)) for i in range(n)]))
+    for i in range(n):
+        s.add(Not(p(i,0)))
 
     # Objetivo
-    s.add(And([p(i,T) for i in N]))
+    for i in N:
+        s.add(p(i,T))
 
     # Agricultor nos instantes ímpares
-    s.add(And([p(0,t) for t in O]))
+    for t in O:
+        s.add(p(0,t))
     # TODO: trocar para p(0,0) false e p(0,t) true para t ímpar?
 
     # Movimentos não permitidos
-    s.add(And([And([Implies(p(i,t-1), p(i,t)) for i in N]) for t in O]))
-    s.add(And([And([Implies(Not(p(i,t-1)), Not(p(i,t))) for i in N]) for t in E]))
+    for i in N:
+        for t in O:
+            s.add(Implies(p(i,t-1), p(i,t)))
+        for t in E:
+            s.add(Implies(Not(p(i,t-1)), Not(p(i,t))))
 
     # Paragem só com todos na direita
-    s.add(And([Implies(p(0,t), And([p(i,t) for i in N])) for t in E]))
+    for t in E:
+        s.add(Implies(p(0,t), And([p(i,t) for i in N])))
 
     # Paragem quando toda a carga está na direita
-    s.add(And([Implies(And([p(i,t-1) for i in N]), p(0,t)) for t in E]))
+    for t in E:
+        s.add(Implies(And([p(i,t-1) for i in N]), p(0,t)))
 
     # Segurança
-    s.add(And([And([And(Implies(p(0,t), Or(p(a,t), p(b,t))), Implies(Not(p(0,t)), Or(Not(p(a,t)), Not(p(b,t))))) for t in range(1,T+1)]) for (a,b) in unsafe]))
+    for (a,b) in unsafe:
+        for t in range(1,T+1):
+            s.add(Implies(p(0,t), Or(p(a,t), p(b,t))))
+            s.add(Implies(Not(p(0,t)), Or(Not(p(a,t)), Not(p(b,t)))))
     # TODO: alternativa por paridade?
 
     # Capacidade
-    subsets = list(combinations(N, capacity))
-    s.add(And([And([And(Not(And([v(i,t) for i in S]))) for S in subsets]) for t in range(1,T+1)]))
-    # TODO: implementar contador sequencial?
+    if n > 1:
+        for t in range(1,T+1):
+            s.add(AtMost(*[v(i,t) for i in N], capacity-1))
 
     if s.check() == sat:
         m = s.model()
@@ -69,10 +80,10 @@ def river_crossing(n, capacity, unsafe, T):
             if t % 2 == 0 and val(0,t):
                 break
             plan.append([i for i in N if val(i,t) != val(i,t-1)])
-        print("Plan for T =", T, ":", plan)
+        # print("Plan for T =", T, ":", plan)
         return plan
     else:
-        print("No plan found for T =", T)
+        # print("No plan found for T =", T)
         return False
 
 

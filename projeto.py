@@ -51,7 +51,8 @@ def river_crossing(n, capacity, unsafe, T):
 
     # Paragem só com todos na direita
     for t in E:
-        s.add(Implies(p(0,t), And([p(i,t) for i in N])))
+        for i in N:
+            s.add(Implies(p(0,t), p(i,t)))
 
     # Paragem quando toda a carga está na direita
     for t in E:
@@ -59,13 +60,13 @@ def river_crossing(n, capacity, unsafe, T):
 
     # Segurança
     for (a,b) in unsafe:
-        for t in range(1,T+1):
-            s.add(Implies(p(0,t), Or(p(a,t), p(b,t))))
+        for t in O:
+            s.add(Or(p(a,t), p(b,t)))
+        for t in E:
             s.add(Implies(Not(p(0,t)), Or(Not(p(a,t)), Not(p(b,t)))))
-    # TODO: alternativa por paridade?
 
     # Capacidade
-    if n > 1:
+    if n > 1 and capacity < n:
         for t in range(1,T+1):
             s.add(AtMost(*[v(i,t) for i in N], capacity-1))
 

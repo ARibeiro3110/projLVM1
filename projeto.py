@@ -66,6 +66,21 @@ def _build_solver(n, capacity, unsafe, T):
     return s, p, N
 
 
+def _extract_plan(s, p, N, T):
+    
+    m = s.model()
+
+    val = lambda i, t: is_true(m[p(i,t)])
+
+    plan = []
+    for t in range(1, T+1):
+        if t % 2 == 0 and val(0,t):
+            break
+        plan.append([i for i in N if val(i,t) != val(i,t-1)])
+
+    return plan
+
+
 def river_crossing(n, capacity, unsafe, T):
 
     if n < 1 or capacity < 1 or T < 1:
@@ -78,16 +93,7 @@ def river_crossing(n, capacity, unsafe, T):
     s, p, N = _build_solver(n, capacity, unsafe, T)
 
     if s.check() == sat:
-        m = s.model()
-
-        def val(i, t):
-            return is_true(m[p(i,t)])
-
-        plan = []
-        for t in range(1, T+1):
-            if t % 2 == 0 and val(0,t):
-                break
-            plan.append([i for i in N if val(i,t) != val(i,t-1)])
+        plan = _extract_plan(s, p, N, T)
         # print("Plan for T =", T, ":", plan)
         return plan
     else:

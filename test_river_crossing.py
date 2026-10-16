@@ -1,3 +1,4 @@
+# RIVER_MODULE=projeto RUN_LARGE=1 RUN_EXTREME=0 RUN_STRESS=0 pytest -v --durations=20 test_river_crossing.py
 """
 Testes para o Projeto 1 de LVM — travessia do rio (river_crossing e min_crossings).
 

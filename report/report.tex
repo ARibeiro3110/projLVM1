@@ -121,7 +121,7 @@
         \end{itemize}
         Todos os itens começam na margem esquerda e devem terminar na margem direita. Em cada travessia o agricultor atravessa o rio, acompanhado de, no máximo, $\capac-1$ itens de carga que estejam na mesma margem que ele. Um par inseguro $(a,b)$ nunca pode ficar numa margem sem o agricultor, em nenhum instante. A presença de outros itens de carga não evita o perigo.
 
-        Esta secção apresenta primeiro a codificação e os resultados que a justificam (subsecções~\ref{sec:obs} a~\ref{sec:min}), independentemente do código. A subsecção~\ref{sec:impl} descreve a implementação em Z3, pela ordem do código, e justifica as diferenças entre as fórmulas implementadas e as apresentadas.
+        As subsecções~\ref{sec:obs} a~\ref{sec:min} apresentam a codificação e os resultados que a justificam, independentemente do código. A subsecção~\ref{sec:impl} descreve a implementação em Z3, pela ordem do código, e justifica as diferenças entre as fórmulas implementadas e as apresentadas. A subsecção~\ref{sec:ex} apresenta exemplos de execução.
 
     \subsection{Observações preliminares}
         \label{sec:obs}
@@ -140,23 +140,23 @@
         \end{equation}
         Se $\Tp < 1$, não existe plano. No que se segue assume-se $\Tp \geq 1$.
 
-        \paragraph{Paragem antecipada.} Um plano pode usar menos de $\Tp$ travessias. Não é possível preencher o tempo restante com viagens vazias do agricultor: ao regressar sozinho à margem esquerda, deixaria toda a carga junta na margem direita, o que pode violar a segurança. Por isso, a codificação permite que, depois de o objetivo ser atingido, o agricultor \textbf{fique parado} na margem direita. Como o plano tem comprimento ímpar $k$, a paragem começa sempre num instante par $k+1$. Nos instantes ímpares o agricultor está sempre na margem direita: antes do fim do plano, pela paridade; depois do fim, porque está parado.
+        \paragraph{Paragem antecipada.} Um plano pode usar menos de $\Tp$ travessias. Não é possível preencher o tempo restante com viagens vazias do agricultor: ao regressar sozinho à margem esquerda, deixaria toda a carga junta na margem direita, o que pode violar a segurança. Por isso, a codificação considera os instantes $t = 0, \dots, \Tp$ e permite que, depois de o objetivo ser atingido, o agricultor \textbf{fique parado} na margem direita. Até ao fim do plano, o instante $t$ é o momento a seguir à travessia $t$; depois do fim, já não há travessias e nada muda de um instante para o seguinte. Como o plano tem comprimento ímpar $k$, a paragem começa sempre num instante par $k+1$. Nos instantes ímpares o agricultor está sempre na margem direita: antes do fim do plano, pela paridade; depois do fim, porque está parado.
 
-        \paragraph{Direção dos movimentos.} Numa travessia de ordem ímpar o agricultor vai da esquerda para a direita, e só pode levar carga nesse sentido. Numa travessia de ordem par vai da direita para a esquerda, ou está parado. Assim, a carga só muda de margem no sentido em que o agricultor viaja. Um item que vai da esquerda para a direita estava necessariamente na margem esquerda, que é onde o agricultor estava. Por isso, viaja com ele.
+        \paragraph{Direção dos movimentos.} Uma travessia de ordem ímpar leva o agricultor da esquerda para a direita, e só pode transportar carga nesse sentido. Uma travessia de ordem par leva-o da direita para a esquerda. Assim, a carga só muda de margem no sentido em que o agricultor viaja. Um item que vai da esquerda para a direita estava necessariamente na margem esquerda, que é onde o agricultor estava. Por isso, viaja com ele.
 
     \subsection{Notação e símbolos proposicionais}
         \paragraph{Notação.}
         \begin{itemize}
             \item $N = \{1, \dots, n-1\}$: conjunto da carga;
             \item $c = \capac - 1$: número máximo de itens de carga por travessia;
-            \item $\Odd = \{\, t \in \{1, \dots, \Tp\} : t \text{ é ímpar} \,\}$: conjunto das travessias ímpares;
-            \item $\Even = \{\, t \in \{2, \dots, \Tp-1\} : t \text{ é par} \,\}$: conjunto das travessias pares.
+            \item $\Odd = \{\, t \in \{1, \dots, \Tp\} : t \text{ é ímpar} \,\}$: conjunto dos instantes ímpares;
+            \item $\Even = \{\, t \in \{2, \dots, \Tp-1\} : t \text{ é par} \,\}$: conjunto dos instantes pares, sem o instante $0$.
         \end{itemize}
-        Como $\Tp$ é ímpar, $\{1, \dots, \Tp\} = \Odd \cup \Even$.
+        Como $\Tp$ é ímpar, $\{1, \dots, \Tp\} = \Odd \cup \Even$. O instante $0$ fica de fora de $\Even$ porque não é precedido de nenhuma travessia e o estado nesse instante é fixado por (EI); as restrições indexadas por $\Odd$ e $\Even$ dizem respeito à passagem do instante $t-1$ para o instante $t$.
 
         \paragraph{Estado.} Para $i \in \{0, \dots, n-1\}$ e $t \in \{0, \dots, \Tp\}$:
         \begin{equation*}
-            p_{i,t} \;:\; \text{o item } i \text{ está na margem direita depois da travessia } t.
+            p_{i,t} \;:\; \text{o item } i \text{ está na margem direita no instante } t.
         \end{equation*}
         O alfabeto é
         \begin{equation}
@@ -164,7 +164,7 @@
         \end{equation}
         Para $i = 0$ (o agricultor), $p_{0,0}$ é falso e, para $t \in \Odd$, $p_{0,t}$ é verdadeiro; ambos são fixados por restrições. Para $t \in \Even$, $p_{0,t}$ é verdadeiro se e só se o plano já terminou e o agricultor ficou parado na margem direita. Não é preciso nenhum símbolo próprio para a paragem.
 
-        \paragraph{Abreviatura.} Para $j \in N$ e $t \in \{1, \dots, \Tp\}$, a fórmula $\nu_{j,t}$ significa ``o item $j$ viajou na travessia $t$'':
+        \paragraph{Abreviatura.} Para $j \in N$ e $t \in \{1, \dots, \Tp\}$, a fórmula $\nu_{j,t}$ significa ``o item $j$ mudou de margem entre os instantes $t-1$ e $t$'':
         \begin{equation}
             \nu_{j,t} =
             \begin{cases}
@@ -173,28 +173,28 @@
             \end{cases}
             \label{nu}
         \end{equation}
-        $\nu_{j,t}$ não é um símbolo, é apenas uma abreviatura, usada na restrição de capacidade. Dada a restrição de movimento (M), $\nu_{j,t}$ é exatamente ``o item $j$ mudou de margem na travessia $t$'', porque (M) proíbe a mudança no sentido contrário.
+        $\nu_{j,t}$ não é um símbolo, é apenas uma abreviatura, usada na restrição de capacidade. Cada caso só considera a mudança no sentido em que o agricultor viaja, porque a restrição (M) proíbe a mudança no sentido contrário.
 
     \subsection{Restrições}
     \label{sec:restr}
 
-    \subsubsection{(I) Estado inicial}
+    \subsubsection{(EI) Estado inicial}
         \begin{equation}
-            \mathrm{I} \;=\; \bigwedge_{i=0}^{n-1} \neg p_{i,0}
+            \mathrm{EI} \;=\; \bigwedge_{i=0}^{n-1} \neg p_{i,0}
+            \label{EI}
+        \end{equation}
+
+    \subsubsection{(EF) Estado final}
+        \begin{equation}
+            \mathrm{EF} \;=\; \bigwedge_{i \in N} p_{i,\Tp}
+            \label{EF}
+        \end{equation}
+        O agricultor está na margem direita em $\Tp$ por (I), porque $\Tp$ é ímpar.
+
+    \subsubsection{(I) Agricultor nos instantes ímpares}
+        \begin{equation}
+            \mathrm{I} \;=\; \bigwedge_{t \in \Odd} p_{0,t}
             \label{I}
-        \end{equation}
-
-    \subsubsection{(G) Objetivo}
-        \begin{equation}
-            \mathrm{G} \;=\; \bigwedge_{i \in N} p_{i,\Tp}
-            \label{G}
-        \end{equation}
-        O agricultor está na margem direita em $\Tp$ por (F), porque $\Tp$ é ímpar.
-
-    \subsubsection{(F) Agricultor nos instantes ímpares}
-        \begin{equation}
-            \mathrm{F} \;=\; \bigwedge_{t \in \Odd} p_{0,t}
-            \label{F}
         \end{equation}
 
     \subsubsection{(M) Movimento da carga}
@@ -202,41 +202,44 @@
             \mathrm{M} \;=\; \bigwedge_{i \in N} \Big[ \bigwedge_{t \in \Odd} \big( p_{i,t-1} \to p_{i,t} \big) \;\land\; \bigwedge_{t \in \Even} \big( \neg p_{i,t-1} \to \neg p_{i,t} \big) \Big]
             \label{M}
         \end{equation}
-        Numa travessia ímpar, um item de carga que estava na margem direita continua na margem direita; numa travessia par, um item que estava na margem esquerda continua na margem esquerda. Ou seja, a carga nunca se move no sentido contrário ao do agricultor. Esta restrição é simultaneamente o axioma de frame e a pré-condição ``a carga só viaja com o agricultor''.
+        Na passagem do instante $t-1$ para o instante $t$, com $t$ ímpar, um item de carga que estava na margem direita continua na margem direita; com $t$ par, um item que estava na margem esquerda continua na margem esquerda. Ou seja, a carga nunca se move no sentido contrário ao do agricultor.
 
-    \subsubsection{(P) Paragem só com todos na margem direita}
+    \subsubsection{(PN) Paragem: condição necessária}
         \begin{equation}
-            \mathrm{P} \;=\; \bigwedge_{t \in \Even} \Big( p_{0,t} \to \bigwedge_{i \in N} p_{i,t} \Big)
-            \label{P}
+            \mathrm{PN} \;=\; \bigwedge_{t \in \Even} \Big( p_{0,t} \to \bigwedge_{i \in N} p_{i,t} \Big)
+            \label{PN}
         \end{equation}
-        Se o agricultor está parado na travessia $t$, toda a carga está na margem direita. Juntamente com (M), implica $p_{0,t} \to p_{i,t-1} \land p_{i,t}$ para todo o $i \in N$: numa travessia de paragem ninguém se move e todos já estavam na margem direita.
+        Ter toda a carga na margem direita é condição necessária para o agricultor parar: se está parado no instante $t$, toda a carga está na margem direita. Juntamente com (M), implica $p_{0,t} \to p_{i,t-1} \land p_{i,t}$ para todo o $i \in N$: quando o agricultor está parado ninguém se move e todos já estavam na margem direita.
 
-    \subsubsection{(A) Paragem quando toda a carga está na margem direita}
+    \subsubsection{(PS) Paragem: condição suficiente}
         \begin{equation}
-            \mathrm{A} \;=\; \bigwedge_{t \in \Even} \Big( \Big( \bigwedge_{i \in N} p_{i,t-1} \Big) \to p_{0,t} \Big)
-            \label{A}
+            \mathrm{PS} \;=\; \bigwedge_{t \in \Even} \Big( \Big( \bigwedge_{i \in N} p_{i,t-1} \Big) \to p_{0,t} \Big)
+            \label{PS}
         \end{equation}
-        Assim que toda a carga está na margem direita, o agricultor para. Juntamente com (P) e (M), (A) garante $p_{0,t} \leftrightarrow \bigwedge_{i \in N} p_{i,t-1}$ para $t \in \Even$: o agricultor para exatamente quando a carga já está toda na margem direita. Esta equivalência não dispensa (P), que é a restrição que impede a carga de mudar de margem numa travessia de paragem. (A) elimina modelos redundantes, porque o instante de paragem fica determinado. Garante também que a paragem marcada por $p_{0,t}$ coincide com o fim do plano, que é o que a extração (subsecção~\ref{sec:extr}) e o argumento de absorção (subsecção~\ref{sec:min}) usam.
+        Ter toda a carga na margem direita é também condição suficiente: assim que isso acontece, o agricultor para. Juntamente com (PN) e (M), (PS) garante $p_{0,t} \leftrightarrow \bigwedge_{i \in N} p_{i,t-1}$ para $t \in \Even$: o agricultor para exatamente quando a carga já está toda na margem direita. Esta equivalência não dispensa (PN), que é a restrição que impede a carga de mudar de margem depois da paragem. (PS) elimina modelos redundantes, porque o instante de paragem fica determinado, e garante que a paragem marcada por $p_{0,t}$ coincide com o fim do plano, o que é usado na extração (subsecção~\ref{sec:extr}).
+
+        Em conjunto, (PN), (PS) e (M) fazem com que, uma vez toda a carga na margem direita num instante ímpar $k$, ela aí permaneça até $\Tp$: por (PS) o agricultor para em $k+1$, por (PN) a carga continua na margem direita em $k+1$, por (M) continua em $k+2$, e assim sucessivamente.
 
     \subsubsection{(S) Segurança}
         \label{sec:S}
+        Para cada par inseguro $(a,b) \in U$, os itens $a$ e $b$ não podem estar juntos na margem onde não está o agricultor. Nos instantes ímpares o agricultor está na margem direita, por (I), pelo que só a margem esquerda pode ter perigo. Nos instantes pares, ou o agricultor está na margem esquerda, e só a margem direita pode ter perigo, ou está parado na margem direita, e então, por (PN), toda a carga está com ele. No instante $0$ estão todos juntos na margem esquerda. Assim:
         \begin{equation}
-            \mathrm{S} \;=\; \bigwedge_{(a,b) \in U} \; \bigwedge_{t=0}^{\Tp} \Big[ \big( p_{0,t} \to (p_{a,t} \lor p_{b,t}) \big) \land \big( \neg p_{0,t} \to (\neg p_{a,t} \lor \neg p_{b,t}) \big) \Big]
+            \mathrm{S} \;=\; \bigwedge_{(a,b) \in U} \Big[ \bigwedge_{t \in \Odd} \big( p_{0,t} \to (p_{a,t} \lor p_{b,t}) \big) \;\land\; \bigwedge_{t \in \Even} \big( \neg p_{0,t} \to (\neg p_{a,t} \lor \neg p_{b,t}) \big) \Big].
             \label{S}
         \end{equation}
-        Se o agricultor está na margem direita, pelo menos um dos itens $a$, $b$ também está, ou seja, não ficam os dois juntos na margem esquerda. Se o agricultor está na margem esquerda, pelo menos um deles também está, ou seja, não ficam os dois juntos na margem direita.
+        Nos instantes ímpares, se o agricultor está na margem direita, pelo menos um dos itens $a$, $b$ também está, ou seja, não ficam os dois juntos na margem esquerda. Nos instantes pares, se o agricultor está na margem esquerda, pelo menos um deles também está, ou seja, não ficam os dois juntos na margem direita.
 
     \subsubsection{(C) Capacidade}
-        Em cada travessia $t$, no máximo $c$ itens de carga mudam de margem. Usa-se a restrição de cardinalidade $\mathrm{AtMost}_c(\varphi_1, \dots, \varphi_m)$, verdadeira se e só se no máximo $c$ das fórmulas $\varphi_1, \dots, \varphi_m$ são verdadeiras:
+        Na passagem de cada instante $t-1$ para o instante $t$, no máximo $c$ itens de carga mudam de margem. Usa-se a restrição de cardinalidade $\mathrm{AtMost}_c(\varphi_1, \dots, \varphi_m)$, verdadeira se e só se no máximo $c$ das fórmulas $\varphi_1, \dots, \varphi_m$ são verdadeiras:
         \begin{equation}
             \mathrm{C} \;=\; \bigwedge_{t=1}^{\Tp} \mathrm{AtMost}_c\big( \nu_{1,t}, \dots, \nu_{n-1,t} \big).
             \label{C}
         \end{equation}
-        Se $c = 0$, a restrição obriga a que nenhum item de carga viaje. Numa travessia de paragem ($t \in \Even$ com $p_{0,t}$ verdadeiro), nenhum item viaja, e a restrição é satisfeita.
+        Se $c = 0$, a restrição obriga a que nenhum item de carga viaje.
 
     \subsection{Fórmula completa}
         \begin{equation}
-            \varphi_T \;=\; \mathrm{I} \land \mathrm{G} \land \mathrm{F} \land \mathrm{M} \land \mathrm{P} \land \mathrm{A} \land \mathrm{S} \land \mathrm{C}.
+            \varphi_T \;=\; \mathrm{EI} \land \mathrm{EF} \land \mathrm{I} \land \mathrm{M} \land \mathrm{PN} \land \mathrm{PS} \land \mathrm{S} \land \mathrm{C}.
             \label{phi}
         \end{equation}
         Por extenso, com todas as restrições exceto (C) em forma clausal:
@@ -248,81 +251,29 @@
                 \land\; & \bigwedge_{i \in N} \Big[ \bigwedge_{t \in \Odd} \big( \neg p_{i,t-1} \lor p_{i,t} \big) \;\land\; \bigwedge_{t \in \Even} \big( p_{i,t-1} \lor \neg p_{i,t} \big) \Big] \\
                 \land\; & \bigwedge_{t \in \Even} \bigwedge_{i \in N} \big( \neg p_{0,t} \lor p_{i,t} \big)
                 \;\land\; \bigwedge_{t \in \Even} \Big( p_{0,t} \lor \bigvee_{i \in N} \neg p_{i,t-1} \Big) \\
-                \land\; & \bigwedge_{(a,b) \in U} \bigwedge_{t=0}^{\Tp} \Big[ \big( \neg p_{0,t} \lor p_{a,t} \lor p_{b,t} \big) \land \big( p_{0,t} \lor \neg p_{a,t} \lor \neg p_{b,t} \big) \Big] \\
+                \land\; & \bigwedge_{(a,b) \in U} \Big[ \bigwedge_{t \in \Odd} \big( \neg p_{0,t} \lor p_{a,t} \lor p_{b,t} \big) \;\land\; \bigwedge_{t \in \Even} \big( p_{0,t} \lor \neg p_{a,t} \lor \neg p_{b,t} \big) \Big] \\
                 \land\; & \bigwedge_{t=1}^{\Tp} \mathrm{AtMost}_c\big( \nu_{1,t}, \dots, \nu_{n-1,t} \big).
             \end{aligned}
         \end{equation*}
-        Tem $n(\Tp+1)$ símbolos e
-        \begin{equation*}
-            \underbrace{n}_{\mathrm{I}} + \underbrace{(n-1)}_{\mathrm{G}} + \underbrace{\tfrac{\Tp+1}{2}}_{\mathrm{F}} + \underbrace{(n-1)\Tp}_{\mathrm{M}} + \underbrace{(n-1)\tfrac{\Tp-1}{2}}_{\mathrm{P}} + \underbrace{\tfrac{\Tp-1}{2}}_{\mathrm{A}} + \underbrace{2\,|U|\,(\Tp+1)}_{\mathrm{S}}
-        \end{equation*}
-        cláusulas, mais $\Tp$ restrições $\mathrm{AtMost}_c$.
 
     \subsection{Extração do plano}
         \label{sec:extr}
-        Dado um modelo $v$ de $\varphi_T$, seja $k$ o menor $t \in \Odd$ tal que $v(p_{i,t}) = 1$ para todo o $i \in N$. Este $k$ existe por (G). Por (A) e (P), $k$ é também o instante imediatamente anterior ao primeiro $t \in \Even$ com $v(p_{0,t}) = 1$, ou $k = \Tp$ se esse $t$ não existir. O plano é a sequência $C_1, \dots, C_k$ com
+        Dado um modelo $v$ de $\varphi_T$, seja $k$ o menor $t \in \Odd$ tal que $v(p_{i,t}) = 1$ para todo o $i \in N$. Este $k$ existe por (EF). Por (PS) e (PN), $k$ é também o instante imediatamente anterior ao primeiro $t \in \Even$ com $v(p_{0,t}) = 1$, ou $k = \Tp$ se esse $t$ não existir. O plano é a sequência $C_1, \dots, C_k$ com
         \begin{equation}
             C_t \;=\; \{\, i \in N : v(p_{i,t}) \neq v(p_{i,t-1}) \,\}, \qquad t = 1, \dots, k.
             \label{plano}
         \end{equation}
 
-    \subsection{Correção}
-        \label{sec:corr}
-        \paragraph{Teorema.} $\varphi_T$ é satisfazível se e só se existe um plano com no máximo $T$ travessias. Além disso, a extração da subsecção~\ref{sec:extr} produz um tal plano.
-
-        \paragraph{Demonstração.} ($\Leftarrow$) Seja dado um plano com no máximo $T$ travessias. Truncando-o no primeiro instante em que todos os itens estão na margem direita, obtém-se um plano válido de comprimento $k$. Pela paridade, $k$ é ímpar e $k \leq \Tp$. Nesse plano, nenhum instante ímpar $t < k$ tem toda a carga na margem direita. Defina-se $v$ assim:
-        \begin{itemize}
-            \item para $t \leq k$, $v(p_{i,t})$ é a posição do item $i$ após a travessia $t$;
-            \item para $t > k$, $v(p_{i,t}) = 1$ para todo o $i$.
-        \end{itemize}
-        Verifica-se cada restrição:
-        \begin{itemize}
-            \item (I) e (G) são imediatas.
-            \item (F): pela paridade para $t \leq k$, e por construção para $t > k$.
-            \item (M): em cada travessia a carga move-se no sentido do agricultor; depois de $k$ nada muda.
-            \item (P): para $t \in \Even$ com $t < k$ tem-se $v(p_{0,t}) = 0$; para $t > k$ todos estão na margem direita.
-            \item (A): para $t \in \Even$ com $t < k$, a carga não está toda na margem direita em $t-1$, por minimalidade de $k$ (note-se que $t-1$ é ímpar e $t-1 < k$); para $t > k$ tem-se $v(p_{0,t}) = 1$.
-            \item (S): o plano é seguro para $t \leq k$; para $t > k$ todos estão com o agricultor.
-            \item (C): para $t \leq k$, $\nu_{j,t}$ é verdadeira exatamente para os itens transportados na travessia $t$, que são no máximo $c$; para $t > k$, nenhuma $\nu_{j,t}$ é verdadeira.
-        \end{itemize}
-
-        ($\Rightarrow$) Seja $v$ um modelo e $k$ como na subsecção~\ref{sec:extr}.
-
-        \textit{Afirmação:} para $t \in \Even$ com $t < k$, $v(p_{0,t}) = 0$. Se fosse $v(p_{0,t}) = 1$, por (P) toda a carga estaria na margem direita em $t$. Por (M), aplicado à travessia par $t$, estaria também em $t - 1$, que é ímpar e menor do que $k$. Isto contradiz a minimalidade de $k$.
-
-        Assim, para $0 \leq t \leq k$, $v(p_{0,t}) = 1$ se e só se $t$ é ímpar: o agricultor alterna de margem em cada travessia $1, \dots, k$. Considere-se a travessia $t \leq k$:
-        \begin{itemize}
-            \item Se $t \in \Odd$, o agricultor vai da esquerda para a direita. Por (M), cada $i \in C_t$ passa da esquerda para a direita, logo estava com o agricultor e chega com ele.
-            \item Se $t \in \Even$, o caso é simétrico.
-            \item Por (M), $i \in C_t$ se e só se $\nu_{i,t}$ é verdadeira; logo, por (C), $|C_t| \leq c$.
-            \item Por (S), nenhum par inseguro fica sem o agricultor em $t = 0, \dots, k$.
-            \item Em $k$, todos (agricultor incluído) estão na margem direita.
-        \end{itemize}
-        Logo $C_1, \dots, C_k$ é um plano válido com $k \leq \Tp \leq T$ travessias. \hfill $\blacksquare$
-
     \subsection{Minimalidade}
         \label{sec:min}
         Para $k \in \Odd$, seja
         \begin{equation}
-            \mathrm{G}_k \;=\; \bigwedge_{i \in N} p_{i,k}.
-            \label{Gk}
+            \mathrm{EF}_k \;=\; \bigwedge_{i \in N} p_{i,k},
+            \label{EFk}
         \end{equation}
+        de modo que $\mathrm{EF} = \mathrm{EF}_{\Tp}$. A fórmula $\varphi_{T} \land \mathrm{EF}_k$ é satisfazível se e só se existe um plano com no máximo $k$ travessias: um plano com $k_0 \leq k$ travessias dá um modelo de $\varphi_T$ em que, a partir do instante $k_0$, toda a carga está na margem direita, e, reciprocamente, o plano extraído de um modelo de $\varphi_T \land \mathrm{EF}_k$ tem no máximo $k$ travessias. Em particular, a satisfazibilidade de $\varphi_{T} \land \mathrm{EF}_k$ é monótona em $k$, e o número mínimo de travessias é o menor $k \in \Odd$ para o qual $\varphi_T \land \mathrm{EF}_k$ é satisfazível. Basta, por isso, construir uma única fórmula $\varphi_T$, com $T = \mathit{max\_T}$, e juntar-lhe $\mathrm{EF}_k$ para cada valor de $k$ a testar.
 
-        \paragraph{Proposição.} Para $k \in \Odd$, $\varphi_{T} \land \mathrm{G}_k$ é satisfazível se e só se existe um plano com no máximo $k$ travessias.
-
-        \paragraph{Demonstração.} ($\Leftarrow$) A valoração construída na demonstração do teorema da subsecção~\ref{sec:corr}, para um plano de comprimento $k_0 \leq k$, tem toda a carga na margem direita para todo o $t \geq k_0$, logo satisfaz $\mathrm{G}_k$. ($\Rightarrow$) Num modelo de $\varphi_T \land \mathrm{G}_k$, o $k^\ast$ da subsecção~\ref{sec:extr} satisfaz $k^\ast \leq k$, e o plano extraído tem $k^\ast$ travessias. \hfill $\blacksquare$
-
-        Em particular, a satisfazibilidade de $\varphi_{T} \land \mathrm{G}_k$ é monótona em $k$, e o número mínimo de travessias é o menor $k \in \Odd$, com $k \leq \Tp$, para o qual $\varphi_T \land \mathrm{G}_k$ é satisfazível. Basta, por isso, uma única fórmula $\varphi_T$, com $T = \mathit{max\_T}$, à qual se junta $\mathrm{G}_k$ para cada valor de $k$ que se quer testar.
-
-        \paragraph{Absorção.} Seja $k \in \Odd$ e $v$ uma valoração que satisfaz (A), (P), (M) e $\mathrm{G}_k$. Então toda a carga continua na margem direita até ao fim. De facto, se $k < \Tp$:
-        \begin{itemize}
-            \item por (A) em $k+1 \in \Even$, $v(p_{0,k+1}) = 1$;
-            \item por (P) em $k+1$, toda a carga está na margem direita em $k+1$;
-            \item por (M) na travessia ímpar $k+2$, continua na margem direita em $k+2$;
-        \end{itemize}
-        e o argumento repete-se a partir de $k+2$ até $\Tp$. Em particular, $\mathrm{G}_k$ implica o objetivo $\mathrm{G} = \mathrm{G}_{\Tp}$. Por isso, ter $\mathrm{G}$ dentro de $\varphi_{T}$ não exclui nenhum modelo de $\varphi_{T} \land \mathrm{G}_k$, e a mesma fórmula serve as duas funções pedidas. Além disso, as três implicações acima só envolvem cláusulas que ficam unitárias, pelo que um solver obtém $\mathrm{G}$ a partir de $\mathrm{G}_k$ só por propagação unitária.
-
-        \paragraph{Limite inferior.} Seja $c \geq 1$ e defina-se
+        \paragraph{Limite inferior.} Os valores de $k$ para os quais não pode existir plano não precisam de ser testados. Seja $c \geq 1$ e defina-se
         \begin{equation}
             k_{\min} \;=\; \max\!\Big(1,\; 2\Big\lceil \frac{n-1}{c} \Big\rceil - 1\Big).
             \label{kmin}
@@ -345,10 +296,6 @@
             \item Se $c \geq 1$, obtém-se $\frac{k+1}{2} \geq \frac{n-1}{c}$. Como $\frac{k+1}{2}$ é um número inteiro, isto implica $\frac{k+1}{2} \geq \big\lceil \frac{n-1}{c} \big\rceil$, isto é, $k \geq 2\big\lceil \frac{n-1}{c} \big\rceil - 1$. Como todo o plano tem pelo menos uma travessia, $k \geq 1$, e portanto $k \geq k_{\min}$. \hfill $\blacksquare$
         \end{itemize}
 
-        A parcela $1$ no máximo só é necessária quando $n = 1$, caso em que $2\lceil 0/c \rceil - 1 = -1$. Se $U = \emptyset$, o limite é atingido: em cada travessia ímpar o agricultor leva $\min(c, r)$ itens, onde $r$ é o número de itens de carga ainda na margem esquerda, e em cada travessia par regressa sozinho, o que dá $\lceil (n-1)/c \rceil$ idas e $\lceil (n-1)/c \rceil - 1$ regressos. Com pares inseguros, o mínimo pode ser maior. No exemplo da subsecção~\ref{sec:ex}, $k_{\min} = 5$, mas o mínimo é $7$: a cabra tem de regressar uma vez, o que obriga a uma ida adicional.
-
-        Assim, para encontrar o mínimo, basta testar $\varphi_T \land \mathrm{G}_k$ para os ímpares $k$ entre $k_{\min}$ e $\Tp$.
-
 
     %======================================================================
     \subsection{Implementação em Z3}
@@ -356,48 +303,34 @@
     %======================================================================
         O código está organizado em quatro funções, descritas a seguir pela ordem em que aparecem:
         \begin{itemize}
-            \item \texttt{\_build\_solver(n, capacity, unsafe, T)} cria um solver do Z3 e acrescenta-lhe a fórmula $\varphi_T$, com horizonte $T$ ímpar;
-            \item \texttt{\_extract\_plan(s, p, N, T)} lê o plano a partir de um modelo;
+            \item \texttt{\_build\_solver(n, capacity, unsafe, T)} cria um solver do Z3 e acrescenta-lhe as restrições da subsecção~\ref{sec:restr}, com horizonte $T$ ímpar;
+            \item \texttt{\_extract\_plan(s, p, N, T)} obtém um modelo do solver \texttt{s} e lê o plano a partir dele;
             \item \texttt{river\_crossing(n, capacity, unsafe, T)} resolve o problema de alcançabilidade limitada;
             \item \texttt{min\_crossings(n, capacity, unsafe, max\_T)} determina o número mínimo de travessias.
         \end{itemize}
 
     \subsubsection{\texttt{\_build\_solver}}
-        Os símbolos $p_{i,t}$ são as variáveis booleanas \texttt{p(i,t)}, a abreviatura $\nu_{j,t}$ é a função \texttt{v(j,t)}, e os conjuntos $N$, $\Odd$ e $\Even$ são as variáveis \texttt{N}, \texttt{O} e \texttt{E}. As restrições são acrescentadas uma a uma, com \texttt{s.add} dentro de ciclos \texttt{for}, e não como uma única conjunção. O Z3 aceita fórmulas arbitrárias e converte-as internamente para forma clausal. Quando uma fórmula já é uma cláusula, ou uma implicação entre literais, a conversão é direta e não cria variáveis auxiliares.
+        Os símbolos $p_{i,t}$ são as variáveis booleanas \texttt{p(i,t)}, a abreviatura $\nu_{j,t}$ é a função \texttt{v(j,t)}, e os conjuntos $N$, $\Odd$ e $\Even$ são as variáveis \texttt{N}, \texttt{O} e \texttt{E}. As restrições são acrescentadas pela ordem da subsecção~\ref{sec:restr}, uma a uma, com \texttt{s.add} dentro de ciclos \texttt{for}, e não como uma única conjunção. O Z3 aceita fórmulas arbitrárias e converte-as internamente para forma clausal. Quando uma fórmula já é uma cláusula, ou uma implicação entre literais, a conversão é direta e não cria variáveis auxiliares.
 
-        As restrições são acrescentadas pela ordem da subsecção~\ref{sec:restr}. As restrições (I), (G), (F), (M) e (A) são implementadas tal como foram escritas:
-        \begin{itemize}
-            \item (I), (G) e (F) com os literais unitários \texttt{Not(p(i,0))}, \texttt{p(i,T)} e \texttt{p(0,t)};
-            \item (M) com \texttt{Implies(p(i,t-1), p(i,t))} para $t \in \Odd$ e \texttt{Implies(Not(p(i,t-1)), Not(p(i,t)))} para $t \in \Even$, com o ciclo em $i$ por fora; cada implicação entre dois literais é uma cláusula binária;
-            \item (A) com \texttt{Implies(And([p(i,t-1) for i in N]), p(0,t))}, que pela lei de De Morgan é uma única cláusula, $p_{0,t} \lor \bigvee_{i \in N} \neg p_{i,t-1}$; se $n = 1$, a conjunção é vazia, logo verdadeira, e a restrição fixa $p_{0,t}$.
-        \end{itemize}
-        Os símbolos $p_{0,0}$ e $p_{0,t}$, com $t \in \Odd$, têm valor fixo e poderiam ser substituídos pelas constantes $\bot$ e $\top$. Isso não foi feito, porque o Z3 os elimina logo por propagação unitária de (I) e (F), e manter os símbolos permite tratar o agricultor e a carga de forma uniforme.
+        As restrições (EI), (EF), (I), (M) e (PS) são implementadas tal como foram escritas. As restrições (PN), (S) e (C) são implementadas numa forma diferente, que tem exatamente os mesmos modelos, dadas as restantes restrições, e é mais eficiente.
 
-        As restrições (P), (S) e (C) são implementadas numa forma diferente da apresentada, que tem exatamente os mesmos modelos, dadas as restantes restrições, e é mais eficiente.
-
-        \paragraph{(P) distribuída pelos itens.} Para cada $t \in \Even$ e cada $i \in N$, o código acrescenta \texttt{Implies(p(0,t), p(i,t))}, ou seja,
+        \paragraph{(PN) distribuída pelos itens.} Para cada $t \in \Even$ e cada $i \in N$, o código acrescenta \texttt{Implies(p(0,t), p(i,t))}, ou seja,
         \begin{equation}
-            \mathrm{P}' \;=\; \bigwedge_{t \in \Even} \bigwedge_{i \in N} \big( p_{0,t} \to p_{i,t} \big).
-            \label{P_impl}
+            \mathrm{PN}' \;=\; \bigwedge_{t \in \Even} \bigwedge_{i \in N} \big( p_{0,t} \to p_{i,t} \big).
+            \label{PN_impl}
         \end{equation}
-        \textit{Equivalência:} $\varphi \to (\psi_1 \land \dots \land \psi_m) \equiv (\varphi \to \psi_1) \land \dots \land (\varphi \to \psi_m)$, logo $\mathrm{P}' \equiv \mathrm{P}$.
+        \textit{Equivalência:} $\varphi \to (\psi_1 \land \dots \land \psi_m) \equiv (\varphi \to \psi_1) \land \dots \land (\varphi \to \psi_m)$, logo $\mathrm{PN}' \equiv \mathrm{PN}$.
 
-        \textit{Eficiência:} uma implicação com uma conjunção no consequente não é uma cláusula. Para a converter, o Z3 teria de a distribuir ou de introduzir uma variável auxiliar para a conjunção. Em $\mathrm{P}'$ obtêm-se diretamente $n-1$ cláusulas binárias $\neg p_{0,t} \lor p_{i,t}$ por instante, sem variáveis auxiliares. As cláusulas binárias são também as que o solver propaga mais depressa: assim que $p_{0,t}$ fica verdadeiro, cada $p_{i,t}$ é obtido por propagação unitária.
+        \textit{Eficiência:} uma implicação com uma conjunção no consequente não é uma cláusula. Para a converter, o Z3 teria de a distribuir ou de introduzir uma variável auxiliar para a conjunção. Em $\mathrm{PN}'$ obtêm-se diretamente $n-1$ cláusulas binárias $\neg p_{0,t} \lor p_{i,t}$ por instante, sem variáveis auxiliares. As cláusulas binárias são também as que o solver propaga mais depressa: assim que $p_{0,t}$ fica verdadeiro, cada $p_{i,t}$ é obtido por propagação unitária.
 
-        \paragraph{(S) separada por paridade.} Para cada $(a,b) \in U$, o código acrescenta \texttt{Or(p(a,t), p(b,t))} para cada $t \in \Odd$ e \texttt{Implies(Not(p(0,t)), Or(Not(p(a,t)), Not(p(b,t))))} para cada $t \in \Even$, ou seja,
+        \paragraph{(S) com os instantes ímpares simplificados.} Para cada $(a,b) \in U$, o código acrescenta \texttt{Or(p(a,t), p(b,t))} para cada $t \in \Odd$ e \texttt{Implies(Not(p(0,t)), Or(Not(p(a,t)), Not(p(b,t))))} para cada $t \in \Even$, ou seja,
         \begin{equation}
             \mathrm{S}' \;=\; \bigwedge_{(a,b) \in U} \Big[ \bigwedge_{t \in \Odd} \big( p_{a,t} \lor p_{b,t} \big) \;\land\; \bigwedge_{t \in \Even} \big( \neg p_{0,t} \to (\neg p_{a,t} \lor \neg p_{b,t}) \big) \Big].
             \label{Sp}
         \end{equation}
-        \textit{Equivalência:} em cada instante, uma das duas implicações de (S) é consequência das restantes restrições:
-        \begin{itemize}
-            \item para $t \in \Odd$, (F) torna $p_{0,t}$ verdadeiro, pelo que a segunda implicação é trivialmente verdadeira e a primeira se reduz a $p_{a,t} \lor p_{b,t}$;
-            \item para $t \in \Even$, a primeira implicação é consequência de (P): se $p_{0,t}$, toda a carga está na margem direita;
-            \item para $t = 0$, ambas as implicações são consequência de (I).
-        \end{itemize}
-        Logo $\mathrm{I} \land \mathrm{F} \land \mathrm{P} \land \mathrm{S}' \equiv \mathrm{I} \land \mathrm{F} \land \mathrm{P} \land \mathrm{S}$. Como (I), (F) e (P) fazem parte da fórmula, substituir (S) por $\mathrm{S}'$ não altera os modelos.
+        \textit{Equivalência:} para $t \in \Odd$, (I) torna $p_{0,t}$ verdadeiro, e $\top \to \psi \equiv \psi$. Logo $\mathrm{I} \land \mathrm{S}' \equiv \mathrm{I} \land \mathrm{S}$.
 
-        \textit{Eficiência:} (S) tem $2\,|U|\,(\Tp+1)$ cláusulas e $\mathrm{S}'$ tem $|U| \cdot \Tp$, cerca de metade; as dos instantes ímpares são binárias. Não se perde informação útil para o solver: as cláusulas retiradas seriam satisfeitas logo por propagação unitária a partir de (I) e (F), ou já são consequência de (P). Mantê-las só aumentaria a fórmula e o trabalho de propagação.
+        \textit{Eficiência:} nos instantes ímpares, cada cláusula passa a ser binária, $p_{a,t} \lor p_{b,t}$, em vez de ternária, $\neg p_{0,t} \lor p_{a,t} \lor p_{b,t}$, e deixa de depender de $p_{0,t}$.
 
         \paragraph{(C) só quando não é trivial.} O código acrescenta \texttt{AtMost(*[v(i,t) for i in N], capacity-1)} para cada $t$, mas só quando $n > 1$ e $\capac < n$, isto é, quando $c < n - 1$:
         \begin{equation}
@@ -410,20 +343,16 @@
         \end{equation}
         \textit{Equivalência:} se $n = 1$, não há carga, e cada $\mathrm{AtMost}_c$ é aplicada a zero fórmulas, logo é verdadeira. Se $c \geq n - 1$, $\mathrm{AtMost}_c(\nu_{1,t}, \dots, \nu_{n-1,t})$ é uma tautologia, porque há apenas $n - 1$ fórmulas. Em ambos os casos, $\mathrm{C} \equiv \top$.
 
-        \textit{Eficiência:} as abreviaturas $\nu_{j,t}$ são conjunções. Por isso, cada $\mathrm{AtMost}_c(\nu_{1,t}, \dots, \nu_{n-1,t})$ obriga o Z3 a introduzir uma variável auxiliar por $\nu_{j,t}$ e a codificar a restrição de cardinalidade. Omitir (C) quando é trivial poupa $\Tp$ restrições de cardinalidade e $(n-1)\,\Tp$ variáveis auxiliares.
+        \textit{Eficiência:} evita acrescentar ao solver $\Tp$ restrições de cardinalidade que são sempre verdadeiras.
 
         \paragraph{Fórmula implementada.} A fórmula acrescentada ao solver é
         \begin{equation}
-            \hat{\varphi}_T \;=\; \mathrm{I} \land \mathrm{G} \land \mathrm{F} \land \mathrm{M} \land \mathrm{P}' \land \mathrm{A} \land \mathrm{S}' \land \mathrm{C}',
+            \hat{\varphi}_T \;=\; \mathrm{EI} \land \mathrm{EF} \land \mathrm{I} \land \mathrm{M} \land \mathrm{PN}' \land \mathrm{PS} \land \mathrm{S}' \land \mathrm{C}',
         \end{equation}
-        que tem os mesmos modelos que $\varphi_T$. Tem $n(\Tp+1)$ símbolos e
-        \begin{equation*}
-            \underbrace{n}_{\mathrm{I}} + \underbrace{(n-1)}_{\mathrm{G}} + \underbrace{\tfrac{\Tp+1}{2}}_{\mathrm{F}} + \underbrace{(n-1)\Tp}_{\mathrm{M}} + \underbrace{(n-1)\tfrac{\Tp-1}{2}}_{\mathrm{P}'} + \underbrace{\tfrac{\Tp-1}{2}}_{\mathrm{A}} + \underbrace{|U|\,\Tp}_{\mathrm{S}'}
-        \end{equation*}
-        cláusulas, mais $\Tp$ restrições $\mathrm{AtMost}_c$ quando $c < n - 1$. A função devolve o solver, a função \texttt{p} e o conjunto \texttt{N}, que são usados pelas restantes funções.
+        que tem os mesmos modelos que $\varphi_T$. A função devolve o solver, a função \texttt{p} e o conjunto \texttt{N}, que são usados pelas restantes funções.
 
     \subsubsection{\texttt{\_extract\_plan}}
-        A função implementa a extração da subsecção~\ref{sec:extr}. Percorre $t = 1, \dots, T$ e para no primeiro $t$ par com \texttt{p(0,t)} verdadeiro, que, por (A) e (P), é o instante a seguir ao fim do plano. Para cada travessia anterior, acrescenta ao plano a lista $C_t$ dos itens $i \in N$ cujo valor mudou entre $t-1$ e $t$. O plano é devolvido como uma lista de listas, no formato pedido.
+        A função obtém do solver um modelo, com \texttt{s.model()}, e implementa a extração da subsecção~\ref{sec:extr}. Percorre $t = 1, \dots, T$ e para no primeiro $t$ par com \texttt{p(0,t)} verdadeiro, que, por (PS) e (PN), é o instante a seguir ao fim do plano. Para cada travessia anterior, acrescenta ao plano a lista $C_t$ dos itens $i \in N$ cujo valor mudou entre $t-1$ e $t$. O plano é devolvido como uma lista de listas, no formato pedido.
 
         O modelo devolvido pelo Z3 pode omitir símbolos cujo valor é irrelevante para a satisfação da fórmula. Nesse caso, \texttt{is\_true(m[p(i,t)])} lê-os como falsos. Como qualquer valor dado a esses símbolos mantém um modelo da fórmula verificada, o plano extraído continua a ser válido.
 
@@ -435,32 +364,39 @@
             \item constrói $\hat{\varphi}_{\Tp}$ com \texttt{\_build\_solver};
             \item se a fórmula for satisfazível, devolve o plano extraído por \texttt{\_extract\_plan} com horizonte $\Tp$; caso contrário, devolve \texttt{False}.
         \end{enumerate}
-        A correção resulta do teorema da subsecção~\ref{sec:corr}, porque $\hat{\varphi}_{\Tp}$ e $\varphi_{\Tp}$ têm os mesmos modelos. O caso $\capac = 1$ com $n > 1$ não precisa de tratamento à parte: (C) torna-se $\mathrm{AtMost}_0$, que impede qualquer carga de viajar, e a fórmula é insatisfazível.
+        Ao contrário de \texttt{min\_crossings}, a função não verifica à parte o caso $\capac = 1$ com $n > 1$, em que não há plano: nesse caso (C) torna-se $\mathrm{AtMost}_0$, que impede qualquer carga de viajar, e o solver conclui que a fórmula é insatisfazível.
 
     \subsubsection{\texttt{min\_crossings}}
-        A função:
+        Escreve-se $\mathit{max\_T}'$ para $\mathit{max\_T}$ reduzido a ímpar, como na subsecção~\ref{sec:obs}. A função:
         \begin{enumerate}
             \item devolve \texttt{False} se $n < 1$, $\capac < 1$, ou $n > 1$ e $\capac = 1$ (isto é, $c = 0$), porque nesses casos não existe plano;
-            \item calcula \texttt{low} $= k_{\min}$, como \texttt{1 if n == 1 else 2 * ceil((n - 1) / (capacity - 1)) - 1}; o caso $n = 1$ é tratado à parte porque dispensa o máximo da definição de $k_{\min}$ e porque, com $\capac = 1$, a fórmula geral dividiria por zero;
-            \item substitui \texttt{max\_T} por $\Tp$ e devolve \texttt{False} se $\Tp < k_{\min}$, o que inclui o caso $\Tp < 1$;
-            \item constrói $\hat{\varphi}_{\Tp}$ \textbf{uma única vez}, com \texttt{\_build\_solver};
-            \item para $k = k_{\min}, k_{\min}+2, \dots, \Tp$, verifica $\hat{\varphi}_{\Tp} \land \mathrm{G}_k$ com \texttt{s.check(*[p(i,k) for i in N])}; no primeiro $k$ satisfazível, extrai o plano com \texttt{\_extract\_plan} com horizonte $k$ e devolve $(k, \text{plano})$;
+            \item calcula o limite inferior $k_{\min}$, na variável \texttt{low}: se $n = 1$, $k_{\min} = 1$; caso contrário, $k_{\min} = 2\lceil (n-1)/c \rceil - 1$, que é sempre pelo menos $1$, pelo que o máximo da definição só é necessário para $n = 1$ (o passo 1 garante $c \geq 1$, pelo que não há divisão por zero);
+            \item substitui \texttt{max\_T} por $\mathit{max\_T}'$ e devolve \texttt{False} se $\mathit{max\_T}' < k_{\min}$; como $k_{\min} \geq 1$, esta condição já cobre o caso $\mathit{max\_T}' < 1$, que por isso não é verificado à parte, ao contrário do que acontece em \texttt{river\_crossing};
+            \item constrói $\hat{\varphi}_{\mathit{max\_T}'}$ \textbf{uma única vez}, com \texttt{\_build\_solver};
+            \item para $k = k_{\min}, k_{\min}+2, \dots, \mathit{max\_T}'$, verifica $\hat{\varphi}_{\mathit{max\_T}'} \land \mathrm{EF}_k$ com \texttt{s.check(*[p(i,k) for i in N])}; no primeiro $k$ satisfazível, extrai o plano com \texttt{\_extract\_plan} com horizonte $k$ e devolve $(k, \text{plano})$;
             \item se nenhum $k$ for satisfazível, devolve \texttt{False}.
         \end{enumerate}
 
-        \paragraph{Correção.} Pela proposição da subsecção~\ref{sec:min}, $\hat{\varphi}_{\Tp} \land \mathrm{G}_k$ é satisfazível se e só se existe um plano com no máximo $k$ travessias. Quando o passo 5 devolve $k$, todos os ímpares $k'$ com $k_{\min} \leq k' < k$ foram testados e são insatisfazíveis, e os ímpares $k' < k_{\min}$ são insatisfazíveis pelo limite inferior. Logo não há plano com menos de $k$ travessias, e $k$ é o mínimo. O plano extraído tem $k^\ast \leq k$ travessias, e $k^\ast < k$ é impossível; logo $k^\ast = k$, e extrair o plano com horizonte $k$ é suficiente. A fórmula contém o objetivo $\mathrm{G}$, por ser a mesma de \texttt{river\_crossing}, mas, pelo argumento de absorção, isso não exclui nenhuma solução.
+        \paragraph{Correção.} Pela subsecção~\ref{sec:min}, $\hat{\varphi}_{\mathit{max\_T}'} \land \mathrm{EF}_k$ é satisfazível se e só se existe um plano com no máximo $k$ travessias. Quando o passo 5 devolve $k$, todos os ímpares menores do que $k$ foram testados sem sucesso ou estão abaixo de $k_{\min}$. Logo $k$ é o número mínimo de travessias, e o plano extraído, que tem no máximo $k$ travessias, tem exatamente $k$. A fórmula construída inclui (EF), ou seja, toda a carga na margem direita no instante $\mathit{max\_T}'$. Isso não exclui nenhuma solução: como se viu em (PS), uma vez toda a carga na margem direita no instante $k$, ela aí permanece até ao fim.
 
-        \paragraph{Um só solver com hipóteses.} O teste de cada $k$ não acrescenta $\mathrm{G}_k$ à fórmula com \texttt{s.add}, o que a tornaria permanente. Os literais $p_{1,k}, \dots, p_{n-1,k}$ são passados a \texttt{s.check} como \textit{hipóteses} (\textit{assumptions}), que só valem durante essa verificação. Isto permite usar o mesmo solver para todos os valores de $k$, o que tem duas vantagens.
+        \paragraph{Um só solver com hipóteses.} O teste de cada $k$ não acrescenta $\mathrm{EF}_k$ à fórmula com \texttt{s.add}, o que a tornaria permanente. Os literais $p_{1,k}, \dots, p_{n-1,k}$ são passados a \texttt{s.check} como \textit{hipóteses} (\textit{assumptions}), que só valem durante essa verificação. Isto permite usar o mesmo solver para todos os valores de $k$, o que tem duas vantagens.
 
-        A primeira é que a fórmula $\hat{\varphi}_{\Tp}$ é construída e convertida para forma clausal uma única vez.
+        A primeira é que a fórmula $\hat{\varphi}_{\mathit{max\_T}'}$ é construída e convertida para forma clausal uma única vez.
 
-        A segunda é que o solver reaproveita o que aprende. Nos termos do algoritmo CDCL estudado nas aulas, um solver deste tipo trata as hipóteses como os primeiros literais de decisão: a valoração parcial começa por $w = [p_{1,k}^d, \dots, p_{n-1,k}^d]$, e a pesquisa prossegue com \textit{unit-propagate}, \textit{decide} e \textit{backjump}. Sempre que surge um conflito, o solver determina uma cláusula de conflito e acrescenta-a ao conjunto de cláusulas. Essa cláusula é obtida por aplicações da regra de resolução a cláusulas que já estavam no conjunto, pelo que é uma consequência lógica de $\hat{\varphi}_{\Tp}$, e não de $\hat{\varphi}_{\Tp} \land \mathrm{G}_k$. Se o conflito dependeu de alguma hipótese $p_{i,k}$, a cláusula aprendida contém o literal $\neg p_{i,k}$, tal como contém a negação de qualquer outro literal de decisão do lado da raiz do corte. Em ambos os casos, a cláusula continua a ser verdadeira em todos os modelos de $\hat{\varphi}_{\Tp}$. Por isso, quando a verificação de $k$ termina e as hipóteses são retiradas, as cláusulas aprendidas permanecem no solver e são válidas na verificação de $k + 2$. As cláusulas aprendidas descrevem, por exemplo, combinações de posições dos itens num instante intermédio que não têm continuação segura, e que por isso não podem fazer parte de nenhum plano. Na verificação seguinte, essas combinações são excluídas logo por propagação unitária, em vez de serem exploradas outra vez. O mesmo acontece com a informação usada pelas heurísticas de decisão, que também é mantida entre verificações.
+        A segunda é que o solver mantém o que aprende de uma verificação para a seguinte. Quando recebe hipóteses, o Z3 usa o seu motor SMT, que é baseado em CDCL, como o algoritmo estudado nas aulas. As hipóteses são atribuídas no início da pesquisa, antes de qualquer decisão, e a pesquisa prossegue com \textit{unit-propagate}, \textit{decide} e \textit{backjump}. Em cada conflito, o solver aprende uma cláusula de conflito, obtida por resolução a partir das cláusulas que já tem. Essa cláusula é uma consequência de $\hat{\varphi}_{\mathit{max\_T}'}$, e não das hipóteses: se o conflito dependeu de uma hipótese $p_{i,k}$, a cláusula contém o literal $\neg p_{i,k}$. Por isso, continua válida quando as hipóteses mudam. No fim de cada verificação, o Z3 retira as hipóteses mas mantém as cláusulas aprendidas, exceto as que vai eliminando periodicamente por serem pouco usadas. Na verificação seguinte, essas cláusulas evitam que o solver volte a explorar combinações de posições dos itens que já sabe não poderem fazer parte de nenhum plano.
 
-        Com um solver novo para cada $k$, todo este trabalho seria perdido e repetido. Note-se que o reaproveitamento depende de as hipóteses não serem acrescentadas à fórmula: se $\mathrm{G}_k$ fosse acrescentada com \texttt{s.add}, a fórmula ficaria insatisfazível depois do primeiro $k$ sem plano, e as verificações seguintes seriam todas insatisfazíveis.
+        Com um solver novo para cada $k$, este conhecimento seria perdido. O ganho não é garantido, porque as cláusulas aprendidas para um valor de $k$ podem ser pouco úteis para o seguinte. Note-se também que o reaproveitamento depende de as hipóteses não serem acrescentadas à fórmula: se $\mathrm{EF}_k$ fosse acrescentada com \texttt{s.add}, a fórmula ficaria insatisfazível depois do primeiro $k$ sem plano, e as verificações seguintes seriam todas insatisfazíveis.
 
-        \paragraph{Ordem crescente.} As verificações insatisfazíveis são todas para $k$ menor do que o mínimo. Se $\text{mínimo} - 2 \geq k_{\min}$, a verificação de $k = \text{mínimo} - 2$ é inevitável: qualquer estratégia tem de provar que não há plano mais curto, e essa é tipicamente a verificação mais cara. As anteriores, com $k$ menor, são em geral mais fáceis, e o que se aprende nelas é aproveitado nas seguintes. Se $\text{mínimo} = k_{\min}$, basta o limite inferior, e é feita uma única verificação. Este é o caso frequente: o mínimo é exatamente $k_{\min}$ quando $U = \emptyset$, e fica perto de $k_{\min}$ em muitas instâncias.
+        \paragraph{Ordem crescente.} Seja $k^\star$ o número mínimo de travessias. As verificações insatisfazíveis são todas para $k < k^\star$. Se $k^\star - 2 \geq k_{\min}$, a verificação de $k = k^\star - 2$ é inevitável: qualquer estratégia tem de provar que não há plano mais curto, e essa é tipicamente a verificação mais cara. As anteriores, com $k$ menor, são em geral mais fáceis, e o que se aprende nelas pode ser aproveitado nas seguintes. Se $k^\star = k_{\min}$, o limite inferior basta para provar a minimalidade, e é feita uma única verificação.
 
-        Foram também comparadas experimentalmente a bissecção sobre os ímpares, uma estratégia com passos a duplicar seguidos de bissecção, e o esquema com um solver novo para cada valor testado. Entre as três estratégias com um único solver, as diferenças de tempo ficaram dentro da variação entre execuções. O esquema com um solver novo por valor foi, na maioria das instâncias, cerca de duas vezes mais lento. Optou-se pela pesquisa linear crescente por ser a mais simples.
+        \paragraph{Comparação experimental.} A estratégia de pesquisa foi escolhida depois de comparar, por esta ordem:
+        \begin{enumerate}
+            \item pesquisa binária sobre os ímpares, com um solver novo para cada valor testado;
+            \item pesquisa binária sobre os ímpares, com um único solver e hipóteses;
+            \item pesquisa linear crescente a partir de $k_{\min}$, com um único solver e hipóteses;
+            \item pesquisa com passos crescentes exponencialmente, seguida de bissecção, com um único solver e hipóteses: testa-se $k = k_{\min}, k_{\min}+2, k_{\min}+6, k_{\min}+14, \dots$, duplicando o passo, até ao primeiro $k$ satisfazível, e depois faz-se uma bissecção entre o último valor insatisfazível e esse $k$.
+        \end{enumerate}
+        A primeira estratégia era claramente a mais lenta, cerca de duas vezes mais lenta do que as restantes na maioria das instâncias testadas. A segunda era melhor, e a terceira foi em geral melhor do que a segunda. A quarta teve um desempenho muito semelhante ao da terceira, pelo que se optou pela pesquisa linear, que é mais simples.
 
     \subsection{Exemplos de execução}
     \label{sec:ex}
@@ -485,19 +421,49 @@
             \end{tabular}
         \end{center}
 
-        O plano extraído deste modelo é \texttt{[[2], [], [1], [2], [3], [], [2]]}. O solver pode devolver outro modelo, por exemplo o do plano \texttt{[[2], [], [3], [2], [1], [], [2]]}, que também é ótimo. Por outro lado, $\varphi_6$ (com $\Tp = 5$) é insatisfazível, logo o mínimo é $7$. Neste caso $k_{\min} = 2\lceil 3/1 \rceil - 1 = 5$.
-
-    \subsubsection{Execuções}
-        % TODO: substituir pelos resultados obtidos ao executar o notebook.
+        O plano extraído deste modelo é \texttt{[[2], [], [1], [2], [3], [], [2]]}. Neste caso $k_{\min} = 2\lceil 3/1 \rceil - 1 = 5$, mas $\varphi_6$ (com $\Tp = 5$) é insatisfazível, logo o número mínimo de travessias é $7$. Execuções:
         \begin{itemize}
             \item \texttt{river\_crossing(4, 2, [(1,2),(2,3)], 7)} \\
                   $\to$ \texttt{[[2], [], [1], [2], [3], [], [2]]}
             \item \texttt{river\_crossing(4, 2, [(1,2),(2,3)], 6)} \\
                   $\to$ \texttt{False}
             \item \texttt{min\_crossings(4, 2, [(1,2),(2,3)], 7)} \\
-                  $\to$ \texttt{(7, [[2], [], [1], [2], [3], [], [2]])}
+                  $\to$ \texttt{(7, [[2], [], [3], [2], [1], [], [2]])}
             \item \texttt{min\_crossings(4, 2, [(1,2),(2,3)], 5)} \\
                   $\to$ \texttt{False}
         \end{itemize}
+        As duas funções devolveram planos diferentes, ambos ótimos: o solver pode devolver qualquer modelo da fórmula.
+
+    \subsubsection{Cinco cópias do problema clássico}
+        Considere-se $n = 16$ e $\capac = 6$ (logo $c = 5$), com $15$ itens de carga organizados em cinco ternos lobo--cabra--couve:
+        \begin{equation*}
+            U = \{(1,2),(2,3),(4,5),(5,6),(7,8),(8,9),(10,11),(11,12),(13,14),(14,15)\}.
+        \end{equation*}
+        As cabras são os itens $2, 5, 8, 11, 14$. O limite inferior é $k_{\min} = 2\lceil 15/5 \rceil - 1 = 5$.
+        \begin{itemize}
+            \item \texttt{river\_crossing(16, 6, U, 5)} $\to$ \texttt{False}
+            \item \texttt{river\_crossing(16, 6, U, 7)} \\
+                  $\to$ \texttt{[[2, 5, 8, 11, 14], [11, 14], [1, 10, 12, 13, 15], [2, 5, 8],} \\
+                  \hspace*{1.1em}\texttt{[3, 4, 6, 7, 9], [], [2, 5, 8, 11, 14]]}
+            \item \texttt{min\_crossings(16, 6, U, 30)} \\
+                  $\to$ \texttt{(7, [[2, 5, 8, 11, 14], [14], [1, 4, 7, 13, 15], [2, 5, 8, 11],} \\
+                  \hspace*{1.1em}\texttt{[3, 6, 9, 10, 12], [], [2, 5, 8, 11, 14]])}
+        \end{itemize}
+        O número mínimo de travessias é $7$, acima de $k_{\min}$. Na primeira travessia o agricultor tem de levar as cinco cabras, porque os itens que ficam na margem esquerda não podem conter nenhum par inseguro. Com $5$ travessias, as três idas teriam de ir cheias e os dois regressos vazios; mas então, no regresso da quarta travessia, ficariam na margem direita, sem o agricultor, as cinco cabras e mais cinco itens, entre os quais há necessariamente um lobo ou uma couve com a respetiva cabra. Cada chamada demorou menos de meio segundo.
+
+    \subsubsection{Um item incompatível com todos os outros}
+        Considere-se $n = 12$ e $\capac = 3$ (logo $c = 2$), em que o item $1$ é incompatível com todos os outros itens de carga:
+        \begin{equation*}
+            U = \{(1,j) : 2 \leq j \leq 11\}.
+        \end{equation*}
+        O limite inferior é $k_{\min} = 2\lceil 11/2 \rceil - 1 = 11$.
+        \begin{itemize}
+            \item \texttt{river\_crossing(12, 3, U, 17)} $\to$ \texttt{False}
+            \item \texttt{min\_crossings(12, 3, U, 40)} \\
+                  $\to$ \texttt{(19, [[1, 10], [1], [1, 2], [1], [1, 8], [1], [1, 9], [1],} \\
+                  \hspace*{1.1em}\texttt{[1, 5], [1], [1, 11], [1], [1, 3], [1], [1, 4], [1],} \\
+                  \hspace*{1.1em}\texttt{[1, 6], [1], [1, 7]])}
+        \end{itemize}
+        O item $1$ não pode ficar sem o agricultor numa margem onde haja outro item de carga. No plano devolvido, acompanha o agricultor em todas as travessias, e cada ida transporta apenas um outro item. O número mínimo de travessias é $19$, muito acima de $k_{\min} = 11$. Neste caso, \texttt{min\_crossings} teve de provar que não há plano com $11$, $13$, $15$ e $17$ travessias, o que demorou cerca de um segundo e meio.
 
 \end{document}

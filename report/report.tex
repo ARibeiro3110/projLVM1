@@ -9,6 +9,9 @@
 \usepackage{enumitem}
 \usepackage[absolute,overlay]{textpos}
 \usepackage{lipsum}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{microtype}
 
 \newcommand{\reporttitle}{Projeto 1 -- SAT}
 \newcommand{\authorAname}{Afonso da Conceição Ribeiro}
@@ -33,6 +36,8 @@
     pdfpagemode=FullScreen,
 }
 
+\setlength{\headheight}{14.5pt}
+\addtolength{\topmargin}{-2.5pt}
 \pagestyle{fancy}
 \fancyhf{}
 \lhead{\reporttitle}
@@ -53,10 +58,18 @@
 \newcommand{\Even}{\mathcal{E}}
 \newcommand{\Tp}{T'}
 
+% Estilos dos grafos de implicação (secção 1)
+\tikzset{
+    v/.style={draw,circle,minimum size=12mm,inner sep=0pt,font=\footnotesize},
+    e/.style={->,>=Stealth},
+    c/.style={->,>=Stealth,dashed},
+    l/.style={font=\scriptsize,inner sep=1.5pt}
+}
+
 \begin{document}
     \begin{titlepage}
 
-        \begin{textblock*}{0cm}(11cm, 1.25cm)
+        \begin{textblock*}{8.2cm}(11cm, 1.25cm)
             \includegraphics[width=7.5cm]{Logo IST.png}
         \end{textblock*}
 
@@ -102,11 +115,109 @@
     %======================================================================
     \section{Resolução -- CDCL}
     %======================================================================
-        % TODO: inserir aqui a resolução da pergunta 1 (aplicação do CDCL à fórmula
-        % do enunciado: grafos de implicação, cláusulas aprendidas pelo corte
-        % principal e backjumps).
+        Considere-se o seguinte conjunto de cláusulas
+        \begin{equation*}
+        \begin{aligned}
+        X = \{\,&\underbrace{\neg p_1\vee\neg p_2\vee p_3}_{c_1},\ 
+        \underbrace{\neg p_1\vee\neg p_3\vee\neg p_4\vee p_5}_{c_2},\ 
+        \underbrace{\neg p_2\vee\neg p_5\vee p_6}_{c_3},\\
+        &\underbrace{\neg p_1\vee\neg p_4\vee\neg p_6}_{c_4},\ 
+        \underbrace{\neg p_1\vee p_4\vee\neg p_5\vee\neg p_6}_{c_5}\,\}.
+        \end{aligned}
+        \end{equation*}
+        Os literais são decididos pela ordem dos seus índices, isto é, $p_1,p_2,p_3,p_4,p_5,p_6$, escolhendo sempre
+        primeiro o caso positivo.
+
+        Apresentamos a sequência de derivação
+        \begin{enumerate}[itemsep=2pt]
+          \item $w=[\,]$
+          \item $w=[p_1^{d}]$, por \textit{decide}
+          \item $w=[p_1^{d},p_2^{d}]$, por \textit{decide}
+          \item $w=[p_1^{d},p_2^{d},p_3]$, por \textit{unit-propagate} e cláusula $c_1$
+          \item $w=[p_1^{d},p_2^{d},p_3,p_4^{d}]$, por \textit{decide}
+          \item $w=[p_1^{d},p_2^{d},p_3,p_4^{d},\neg p_6]$, por \textit{unit-propagate} e cláusula $c_4$
+          \item $w=[p_1^{d},p_2^{d},p_3,p_4^{d},\neg p_6,p_5]$, por \textit{unit-propagate} e cláusula $c_2$
+        \end{enumerate}
+        Neste ponto, $w$ está em conflito com a cláusula $c_3$.
+
+        O \emph{implication graph} é
+        \begin{center}
+        \begin{tikzpicture}
+          \node[v] (p1) at (0,0)       {$p_1:1$};
+          \node[v] (p2) at (0,-2.2)    {$p_2:2$};
+          \node[v] (p4) at (0,-4.4)    {$p_4:3$};
+          \node[v] (p3) at (2.8,0.6)   {$p_3:2$};
+          \node[v] (p5) at (6.4,-0.6)  {$p_5:3$};
+          \node[v] (n6) at (6.4,-3.8)  {$\neg p_6:3$};
+          \node[v] (b)  at (9.6,-2.2)  {$\bot$};
+          \draw[c] (p1) -- node[l,above=3pt]{$c_1$} (p3);
+          \draw[c] (p2) -- node[l,left,pos=0.3]{$c_1$} (p3);
+          \draw[c] (p1) -- node[l,above,pos=0.62]{$c_2$} (p5);
+          \draw[e] (p3) -- node[l,above right]{$c_2$} (p5);
+          \draw[c] (p4) -- node[l,above left,pos=0.3]{$c_2$} (p5);
+          \draw[c] (p1) -- node[l,above right,pos=0.8]{$c_4$} (n6);
+          \draw[c] (p4) -- node[l,below]{$c_4$} (n6);
+          \draw[c] (p2) -- node[l,above,pos=0.88]{$c_3$} (b);
+          \draw[e] (p5) -- node[l,above right]{$c_3$} (b);
+          \draw[e] (n6) -- node[l,below right]{$c_3$} (b);
+        \end{tikzpicture}
+        \end{center}
+        As linhas a tracejado representam o \emph{principal cut}. Como $p_1$, $p_2$ e $p_4$, no \emph{root side}, têm arestas para o \emph{conflict side}, obtemos a \emph{conflict clause} negando
+        estes literais. Assim, a \emph{conflict clause} é $\neg p_1\vee\neg p_2\vee\neg p_4$.
+
+        Os \emph{decision levels} dos literais da \emph{conflict clause} são $1$, $2$ e $3$, pelo que o \textit{backjump} apaga
+        todos os literais com \emph{decision level} superior a $2$, obtendo-se $[p_1^{d},p_2^{d},p_3]$. Acrescentamos a \emph{conflict clause}
+        $c_6=\neg p_1\vee\neg p_2\vee\neg p_4$ ao conjunto de cláusulas.
+
+        \begin{enumerate}[itemsep=2pt,start=8]
+          \item $w=[p_1^{d},p_2^{d},p_3]$, por \textit{backjump}
+          \item $w=[p_1^{d},p_2^{d},p_3,\neg p_4]$, por \textit{unit-propagate} e cláusula $c_6$
+          \item $w=[p_1^{d},p_2^{d},p_3,\neg p_4,p_5^{d}]$, por \textit{decide}
+          \item $w=[p_1^{d},p_2^{d},p_3,\neg p_4,p_5^{d},\neg p_6]$, por \textit{unit-propagate} e cláusula $c_5$
+        \end{enumerate}
+        Neste ponto, $w$ está em conflito com a cláusula $c_3$.
+
+        O \emph{implication graph} é
+        \begin{center}
+        \begin{tikzpicture}
+          \node[v] (p1) at (0,0)       {$p_1:1$};
+          \node[v] (p2) at (0,-2.2)    {$p_2:2$};
+          \node[v] (p5) at (0,-4.4)    {$p_5:3$};
+          \node[v] (p3) at (-2.6,-1.1) {$p_3:2$};
+          \node[v] (n4) at (3,-0.6)    {$\neg p_4:2$};
+          \node[v] (n6) at (5.6,-3.4)  {$\neg p_6:3$};
+          \node[v] (b)  at (8.6,-2.2)  {$\bot$};
+          \draw[e] (p1) -- node[l,above left]{$c_1$} (p3);
+          \draw[e] (p2) -- node[l,below left]{$c_1$} (p3);
+          \draw[c] (p1) -- node[l,above=3pt]{$c_6$} (n4);
+          \draw[c] (p2) -- node[l,below right,pos=0.4]{$c_6$} (n4);
+          \draw[c] (p1) -- node[l,above right=1pt,pos=0.52]{$c_5$} (n6);
+          \draw[e] (n4) -- node[l,right=3pt,pos=0.45]{$c_5$} (n6);
+          \draw[c] (p5) -- node[l,below]{$c_5$} (n6);
+          \draw[c] (p2) -- node[l,above,pos=0.88]{$c_3$} (b);
+          \draw[e] (n6) -- node[l,below right]{$c_3$} (b);
+          \draw[c] (p5) to[out=-25,in=-100] node[l,below]{$c_3$} (b);
+        \end{tikzpicture}
+        \end{center}
+        As linhas a tracejado representam o \emph{principal cut} (recorde-se que apenas consideramos o subgrafo ligado ao
+        vértice $\bot$; assim, o vértice $p_3$ é descartado). Como $p_1$, $p_2$ e $p_5$, no \emph{root side}, têm arestas para o \emph{conflict side}, obtemos a \emph{conflict clause} negando
+        estes literais. Assim, a \emph{conflict clause} é $\neg p_1\vee\neg p_2\vee\neg p_5$.
+
+        Os \emph{decision levels} dos literais da \emph{conflict clause} são $1$, $2$ e $3$, pelo que o \textit{backjump} apaga
+        todos os literais com \emph{decision level} superior a $2$, obtendo-se $[p_1^{d},p_2^{d},p_3,\neg p_4]$. Acrescentamos a \emph{conflict clause}
+        $c_7=\neg p_1\vee\neg p_2\vee\neg p_5$ ao conjunto de cláusulas.
+
+        \begin{enumerate}[itemsep=2pt,start=12]
+          \item $w=[p_1^{d},p_2^{d},p_3,\neg p_4]$, por \textit{backjump}
+          \item $w=[p_1^{d},p_2^{d},p_3,\neg p_4,\neg p_5]$, por \textit{unit-propagate} e cláusula $c_7$
+          \item $w=[p_1^{d},p_2^{d},p_3,\neg p_4,\neg p_5,p_6^{d}]$, por \textit{decide}
+        \end{enumerate}
+        Neste ponto, nenhuma cláusula está em conflito sob $w$ e todos os símbolos proposicionais estão definidos em
+        $w$. Assim, por correção, $X$ é satisfazível e $w$ induz a valoração $v$ tal que $v(p_1)=v(p_2)=v(p_3)=v(p_6)=1$
+        e $v(p_4)=v(p_5)=0$, que satisfaz $X$.
 
 
+    \clearpage
     %======================================================================
     \section{Travessia do rio}
     %======================================================================

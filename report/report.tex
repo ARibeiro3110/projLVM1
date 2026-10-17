@@ -1,14 +1,16 @@
 \documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\input{glyphtounicode}
+\pdfgentounicode=1
 \usepackage[a4paper, margin=2.5cm]{geometry}
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{fancyhdr}
 \usepackage{graphicx}
-\usepackage{pdflscape}
 \usepackage{hyperref}
 \usepackage{enumitem}
 \usepackage[absolute,overlay]{textpos}
-\usepackage{lipsum}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta}
 \usepackage{microtype}
@@ -33,7 +35,6 @@
     urlcolor=blue,
     citecolor=blue,
     pdftitle={\reporttitle},
-    pdfpagemode=FullScreen,
 }
 
 \setlength{\headheight}{14.5pt}
@@ -58,7 +59,6 @@
 \newcommand{\Even}{\mathcal{E}}
 \newcommand{\Tp}{T'}
 
-% Estilos dos grafos de implicação (secção 1)
 \tikzset{
     v/.style={draw,circle,minimum size=12mm,inner sep=0pt,font=\footnotesize},
     e/.style={->,>=Stealth},
@@ -128,7 +128,7 @@
         Os literais são decididos pela ordem dos seus índices, isto é, $p_1,p_2,p_3,p_4,p_5,p_6$, escolhendo sempre
         primeiro o caso positivo.
 
-        Apresentamos a sequência de derivação
+        Apresenta-se a sequência de derivação
         \begin{enumerate}[itemsep=2pt]
           \item $w=[\,]$
           \item $w=[p_1^{d}]$, por \textit{decide}
@@ -140,7 +140,7 @@
         \end{enumerate}
         Neste ponto, $w$ está em conflito com a cláusula $c_3$.
 
-        O \emph{implication graph} é
+        O \textit{implication graph} é
         \begin{center}
         \begin{tikzpicture}
           \node[v] (p1) at (0,0)       {$p_1:1$};
@@ -162,11 +162,11 @@
           \draw[e] (n6) -- node[l,below right]{$c_3$} (b);
         \end{tikzpicture}
         \end{center}
-        As linhas a tracejado representam o \emph{principal cut}. Como $p_1$, $p_2$ e $p_4$, no \emph{root side}, têm arestas para o \emph{conflict side}, obtemos a \emph{conflict clause} negando
-        estes literais. Assim, a \emph{conflict clause} é $\neg p_1\vee\neg p_2\vee\neg p_4$.
+        As arestas a tracejado são as que atravessam o \textit{principal cut}. Como $p_1$, $p_2$ e $p_4$, no \textit{root side}, têm arestas para o \textit{conflict side}, obtém-se a \textit{conflict clause} negando
+        estes literais. Assim, a \textit{conflict clause} é $\neg p_1\vee\neg p_2\vee\neg p_4$.
 
-        Os \emph{decision levels} dos literais da \emph{conflict clause} são $1$, $2$ e $3$, pelo que o \textit{backjump} apaga
-        todos os literais com \emph{decision level} superior a $2$, obtendo-se $[p_1^{d},p_2^{d},p_3]$. Acrescentamos a \emph{conflict clause}
+        Os \textit{decision levels} dos literais da \textit{conflict clause} são $1$, $2$ e $3$, pelo que o \textit{backjump} apaga
+        todos os literais com \textit{decision level} superior a $2$, obtendo-se $[p_1^{d},p_2^{d},p_3]$. Acrescenta-se a \textit{conflict clause}
         $c_6=\neg p_1\vee\neg p_2\vee\neg p_4$ ao conjunto de cláusulas.
 
         \begin{enumerate}[itemsep=2pt,start=8]
@@ -177,7 +177,7 @@
         \end{enumerate}
         Neste ponto, $w$ está em conflito com a cláusula $c_3$.
 
-        O \emph{implication graph} é
+        O \textit{implication graph} é
         \begin{center}
         \begin{tikzpicture}
           \node[v] (p1) at (0,0)       {$p_1:1$};
@@ -199,12 +199,12 @@
           \draw[c] (p5) to[out=-25,in=-100] node[l,below]{$c_3$} (b);
         \end{tikzpicture}
         \end{center}
-        As linhas a tracejado representam o \emph{principal cut} (recorde-se que apenas consideramos o subgrafo ligado ao
-        vértice $\bot$; assim, o vértice $p_3$ é descartado). Como $p_1$, $p_2$ e $p_5$, no \emph{root side}, têm arestas para o \emph{conflict side}, obtemos a \emph{conflict clause} negando
-        estes literais. Assim, a \emph{conflict clause} é $\neg p_1\vee\neg p_2\vee\neg p_5$.
+        As arestas a tracejado são as que atravessam o \textit{principal cut} (recorde-se que apenas se considera o subgrafo ligado ao
+        vértice $\bot$; assim, o vértice $p_3$ é descartado). Como $p_1$, $p_2$ e $p_5$, no \textit{root side}, têm arestas para o \textit{conflict side}, obtém-se a \textit{conflict clause} negando
+        estes literais. Assim, a \textit{conflict clause} é $\neg p_1\vee\neg p_2\vee\neg p_5$.
 
-        Os \emph{decision levels} dos literais da \emph{conflict clause} são $1$, $2$ e $3$, pelo que o \textit{backjump} apaga
-        todos os literais com \emph{decision level} superior a $2$, obtendo-se $[p_1^{d},p_2^{d},p_3,\neg p_4]$. Acrescentamos a \emph{conflict clause}
+        Os \textit{decision levels} dos literais da \textit{conflict clause} são $1$, $2$ e $3$, pelo que o \textit{backjump} apaga
+        todos os literais com \textit{decision level} superior a $2$, obtendo-se $[p_1^{d},p_2^{d},p_3,\neg p_4]$. Acrescenta-se a \textit{conflict clause}
         $c_7=\neg p_1\vee\neg p_2\vee\neg p_5$ ao conjunto de cláusulas.
 
         \begin{enumerate}[itemsep=2pt,start=12]
@@ -213,7 +213,7 @@
           \item $w=[p_1^{d},p_2^{d},p_3,\neg p_4,\neg p_5,p_6^{d}]$, por \textit{decide}
         \end{enumerate}
         Neste ponto, nenhuma cláusula está em conflito sob $w$ e todos os símbolos proposicionais estão definidos em
-        $w$. Assim, por correção, $X$ é satisfazível e $w$ induz a valoração $v$ tal que $v(p_1)=v(p_2)=v(p_3)=v(p_6)=1$
+        $w$. Assim, pela correção do algoritmo, $X$ é satisfazível e $w$ induz a valoração $v$ tal que $v(p_1)=v(p_2)=v(p_3)=v(p_6)=1$
         e $v(p_4)=v(p_5)=0$, que satisfaz $X$.
 
 
@@ -463,7 +463,7 @@
         que tem os mesmos modelos que $\varphi_T$. A função devolve o solver, a função \texttt{p} e o conjunto \texttt{N}, que são usados pelas restantes funções.
 
     \subsubsection{\texttt{\_extract\_plan}}
-        A função obtém do solver um modelo, com \texttt{s.model()}, e implementa a extração da subsecção~\ref{sec:extr}. Percorre $t = 1, \dots, T$ e para no primeiro $t$ par com \texttt{p(0,t)} verdadeiro, que, por (PS) e (PN), é o instante a seguir ao fim do plano. Para cada travessia anterior, acrescenta ao plano a lista $C_t$ dos itens $i \in N$ cujo valor mudou entre $t-1$ e $t$. O plano é devolvido como uma lista de listas, no formato pedido.
+        A função implementa a extração da subsecção~\ref{sec:extr} sobre um modelo obtido do solver com \texttt{s.model()}. Percorre $t = 1, \dots, T$ e para no primeiro $t$ par com \texttt{p(0,t)} verdadeiro, que, por (PS) e (PN), é o instante a seguir ao fim do plano. Para cada travessia anterior, acrescenta ao plano a lista $C_t$ dos itens $i \in N$ cujo valor mudou entre $t-1$ e $t$. O plano é devolvido como uma lista de listas, no formato pedido.
 
         O modelo devolvido pelo Z3 pode omitir símbolos cujo valor é irrelevante para a satisfação da fórmula. Nesse caso, \texttt{is\_true(m[p(i,t)])} lê-os como falsos. Como qualquer valor dado a esses símbolos mantém um modelo da fórmula verificada, o plano extraído continua a ser válido.
 
@@ -478,7 +478,7 @@
         Ao contrário de \texttt{min\_crossings}, a função não verifica à parte o caso $\capac = 1$ com $n > 1$, em que não há plano: nesse caso (C) torna-se $\mathrm{AtMost}_0$, que impede qualquer carga de viajar, e o solver conclui que a fórmula é insatisfazível.
 
     \subsubsection{\texttt{min\_crossings}}
-        Escreve-se $\mathit{max\_T}'$ para $\mathit{max\_T}$ reduzido a ímpar, como na subsecção~\ref{sec:obs}. A função:
+        Escreve-se $\mathit{max\_T}'$ para $\mathit{max\_T}$ reduzido a ímpar (subsecção~\ref{sec:obs}), e a função:
         \begin{enumerate}
             \item devolve \texttt{False} se $n < 1$, $\capac < 1$, ou $n > 1$ e $\capac = 1$ (isto é, $c = 0$), porque nesses casos não existe plano;
             \item calcula o limite inferior $k_{\min}$, na variável \texttt{low}: se $n = 1$, $k_{\min} = 1$; caso contrário, $k_{\min} = 2\lceil (n-1)/c \rceil - 1$, que é sempre pelo menos $1$, pelo que o máximo da definição só é necessário para $n = 1$ (o passo 1 garante $c \geq 1$, pelo que não há divisão por zero);
@@ -507,7 +507,7 @@
             \item pesquisa linear crescente a partir de $k_{\min}$, com um único solver e hipóteses;
             \item pesquisa com passos crescentes exponencialmente, seguida de bissecção, com um único solver e hipóteses: testa-se $k = k_{\min}, k_{\min}+2, k_{\min}+6, k_{\min}+14, \dots$, duplicando o passo, até ao primeiro $k$ satisfazível, e depois faz-se uma bissecção entre o último valor insatisfazível e esse $k$.
         \end{enumerate}
-        A primeira estratégia era claramente a mais lenta, cerca de duas vezes mais lenta do que as restantes na maioria das instâncias testadas. A segunda era melhor, e a terceira foi em geral melhor do que a segunda. A quarta teve um desempenho muito semelhante ao da terceira, pelo que se optou pela pesquisa linear, que é mais simples.
+        A primeira estratégia era claramente a mais lenta. A segunda era melhor, e a terceira foi em geral melhor do que a segunda. A quarta teve um desempenho muito semelhante ao da terceira, pelo que se optou pela pesquisa linear, que é mais simples.
 
     \subsection{Exemplos de execução}
     \label{sec:ex}
@@ -532,7 +532,7 @@
             \end{tabular}
         \end{center}
 
-        O plano extraído deste modelo é \texttt{[[2], [], [1], [2], [3], [], [2]]}. Neste caso $k_{\min} = 2\lceil 3/1 \rceil - 1 = 5$, mas $\varphi_6$ (com $\Tp = 5$) é insatisfazível, logo o número mínimo de travessias é $7$. Execuções:
+        O plano extraído deste modelo é \texttt{[[2], [], [1], [2], [3], [], [2]]}. Neste caso $k_{\min} = 2\lceil 3/1 \rceil - 1 = 5$, mas $\varphi_5$ é insatisfazível, como mostra a segunda execução abaixo, com $T = 6$ (logo $\Tp = 5$). Assim, o número mínimo de travessias é $7$. Execuções:
         \begin{itemize}
             \item \texttt{river\_crossing(4, 2, [(1,2),(2,3)], 7)} \\
                   $\to$ \texttt{[[2], [], [1], [2], [3], [], [2]]}
@@ -554,13 +554,13 @@
         \begin{itemize}
             \item \texttt{river\_crossing(16, 6, U, 5)} $\to$ \texttt{False}
             \item \texttt{river\_crossing(16, 6, U, 7)} \\
-                  $\to$ \texttt{[[2, 5, 8, 11, 14], [11, 14], [1, 10, 12, 13, 15], [2, 5, 8],} \\
-                  \hspace*{1.1em}\texttt{[3, 4, 6, 7, 9], [], [2, 5, 8, 11, 14]]}
+                  $\to$ \texttt{[[2, 5, 8, 11, 14], [2, 8], [1, 3, 6, 7, 9], [5, 11, 14],} \\
+                  \hspace*{1.1em}\texttt{[4, 10, 12, 13, 15], [], [2, 5, 8, 11, 14]]}
             \item \texttt{min\_crossings(16, 6, U, 30)} \\
-                  $\to$ \texttt{(7, [[2, 5, 8, 11, 14], [14], [1, 4, 7, 13, 15], [2, 5, 8, 11],} \\
-                  \hspace*{1.1em}\texttt{[3, 6, 9, 10, 12], [], [2, 5, 8, 11, 14]])}
+                  $\to$ \texttt{(7, [[2, 5, 8, 11, 14], [], [1, 6, 9, 12, 13], [2, 5, 8, 11, 14],} \\
+                  \hspace*{1.1em}\texttt{[3, 4, 7, 10, 15], [], [2, 5, 8, 11, 14]])}
         \end{itemize}
-        O número mínimo de travessias é $7$, acima de $k_{\min}$. Na primeira travessia o agricultor tem de levar as cinco cabras, porque os itens que ficam na margem esquerda não podem conter nenhum par inseguro. Com $5$ travessias, as três idas teriam de ir cheias e os dois regressos vazios; mas então, no regresso da quarta travessia, ficariam na margem direita, sem o agricultor, as cinco cabras e mais cinco itens, entre os quais há necessariamente um lobo ou uma couve com a respetiva cabra. Cada chamada demorou menos de meio segundo.
+        O número mínimo de travessias é $7$, acima de $k_{\min}$. Na primeira travessia o agricultor tem de levar as cinco cabras, porque os itens que ficam na margem esquerda não podem conter nenhum par inseguro. Com $5$ travessias, as três idas teriam de ir cheias e os dois regressos vazios; mas então, no regresso da quarta travessia, ficariam na margem direita, sem o agricultor, as cinco cabras e mais cinco itens, entre os quais há necessariamente um lobo ou uma couve com a respetiva cabra.
 
     \subsubsection{Um item incompatível com todos os outros}
         Considere-se $n = 12$ e $\capac = 3$ (logo $c = 2$), em que o item $1$ é incompatível com todos os outros itens de carga:
@@ -571,10 +571,35 @@
         \begin{itemize}
             \item \texttt{river\_crossing(12, 3, U, 17)} $\to$ \texttt{False}
             \item \texttt{min\_crossings(12, 3, U, 40)} \\
-                  $\to$ \texttt{(19, [[1, 10], [1], [1, 2], [1], [1, 8], [1], [1, 9], [1],} \\
-                  \hspace*{1.1em}\texttt{[1, 5], [1], [1, 11], [1], [1, 3], [1], [1, 4], [1],} \\
-                  \hspace*{1.1em}\texttt{[1, 6], [1], [1, 7]])}
+                  $\to$ \texttt{(19, [[1, 9], [1], [1, 4], [1], [1, 2], [1], [1, 10], [1],} \\
+                  \hspace*{1.1em}\texttt{[1, 11], [1], [1, 3], [1], [1, 8], [1], [1, 6], [1],} \\
+                  \hspace*{1.1em}\texttt{[1, 7], [1], [1, 5]])}
         \end{itemize}
-        O item $1$ não pode ficar sem o agricultor numa margem onde haja outro item de carga. No plano devolvido, acompanha o agricultor em todas as travessias, e cada ida transporta apenas um outro item. O número mínimo de travessias é $19$, muito acima de $k_{\min} = 11$. Neste caso, \texttt{min\_crossings} teve de provar que não há plano com $11$, $13$, $15$ e $17$ travessias, o que demorou cerca de um segundo e meio.
+        O item $1$ não pode ficar sem o agricultor numa margem onde haja outro item de carga. No plano devolvido, acompanha o agricultor em todas as travessias, e cada ida transporta apenas um outro item. O número mínimo de travessias é $19$, muito acima de $k_{\min} = 11$. Neste caso, \texttt{min\_crossings} teve de provar que não há plano com $11$, $13$, $15$ e $17$ travessias.
+
+    \subsubsection{Uma instância aleatória de maior dimensão}
+        Considere-se $n = 51$ e $\capac = 19$ (logo $c = 18$), com $50$ itens de carga e o seguinte conjunto de $51$ pares inseguros, gerado aleatoriamente:
+        \begin{align*}
+            U = \{&(2,15),(2,32),(3,10),(3,23),(3,45),(4,44),(5,8),(5,44),(6,26),\\
+                  &(8,32),(8,38),(8,42),(8,46),(9,21),(10,38),(11,17),(11,50),\\
+                  &(12,47),(14,39),(15,43),(16,19),(17,39),(17,43),(18,20),(18,21),\\
+                  &(18,49),(19,22),(19,23),(20,40),(20,49),(20,50),(21,41),(23,33),\\
+                  &(23,37),(24,29),(26,50),(27,40),(28,44),(29,37),(29,45),(30,43),\\
+                  &(30,47),(34,37),(35,43),(37,39),(37,48),(38,39),(39,40),(44,46),\\
+                  &(44,48),(45,47)\}.
+        \end{align*}
+        O limite inferior é $k_{\min} = 2\lceil 50/18 \rceil - 1 = 5$.
+        \begin{itemize}
+            \item \texttt{min\_crossings(51, 19, U, 20)} \\
+                  $\to$ \texttt{(7, [[2, 8, 10, 11, 18, 19, 20, 21, 23, 24, 26, 27, 37,} \\
+                  \hspace*{1.1em}\texttt{39, 43, 44, 45, 47], [2, 8, 11, 18, 19, 37, 47],} \\
+                  \hspace*{1.1em}\texttt{[1, 5, 12, 14, 15, 16, 17, 18, 22, 29, 30, 32, 34, 38, 42,} \\
+                  \hspace*{1.1em}\texttt{46, 48, 50], [10, 20, 21, 26, 27, 29, 39, 43, 44],} \\
+                  \hspace*{1.1em}\texttt{[3, 4, 6, 7, 9, 13, 21, 25, 28, 31, 33, 35, 36, 37, 40,} \\
+                  \hspace*{1.1em}\texttt{41, 44, 49], [18, 21, 23, 37, 44, 45],} \\
+                  \hspace*{1.1em}\texttt{[2, 8, 10, 11, 18, 19, 20, 21, 23, 26, 27, 29, 37, 39,} \\
+                  \hspace*{1.1em}\texttt{43, 44, 45, 47]])}
+        \end{itemize}
+        A pesquisa de \texttt{min\_crossings} começa em $k_{\min} = 5$; como devolveu um plano com $7$ travessias, não existe plano com $5$, logo o número mínimo de travessias é $7$.
 
 \end{document}
